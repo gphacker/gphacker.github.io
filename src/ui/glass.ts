@@ -26,16 +26,20 @@ function attachCursorLight(root: ParentNode): void {
   });
 }
 
-/** Tilts an element toward the pointer, around its centre. */
-export function attachTilt(target: HTMLElement, apply: (x: number, y: number) => string, reset = ''): void {
+/**
+ * Tilts `target` toward the pointer while it moves over `area` (x, y in −0.5…0.5 across the area).
+ * Off on touch-only devices and under reduced motion.
+ */
+export function attachTilt(area: HTMLElement, apply: (x: number, y: number) => string, reset = '', target: HTMLElement = area): void {
   if (!canHover() || prefersReducedMotion()) return;
-  target.addEventListener('pointermove', (event) => {
-    const r = target.getBoundingClientRect();
+  area.addEventListener('pointermove', (event) => {
+    const r = area.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return;
     const x = (event.clientX - r.left) / r.width - 0.5;
     const y = (event.clientY - r.top) / r.height - 0.5;
     target.style.transform = apply(x, y);
   });
-  target.addEventListener('pointerleave', () => {
+  area.addEventListener('pointerleave', () => {
     target.style.transform = reset;
   });
 }

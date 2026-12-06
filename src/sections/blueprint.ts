@@ -1,5 +1,6 @@
 import type { Project } from '../content/schema';
 import { el } from '../ui/dom';
+import { attachTilt } from '../ui/glass';
 import { prefersReducedMotion } from '../ui/motion';
 
 type Blueprint = NonNullable<Project['blueprint']>;
@@ -87,15 +88,6 @@ export function renderBlueprint(blueprint: Blueprint): HTMLElement {
   const wrap = el('div', { class: 'iso-wrap' }, [iso]);
   const label = `Architecture: data layer (${blueprint.data.join(', ')}); services ${blueprint.services.join(', ')} talking only through events and queues; user interfaces ${blueprint.ui.join(', ')}. A duplicate event arriving at ${blueprint.hot} is absorbed, not processed twice.`;
   const stage = el('div', { class: 'iso-stage', attrs: { role: 'img', 'aria-label': label } }, [wrap]);
-  stage.addEventListener('pointermove', (event) => {
-    if (!animated) return;
-    const r = stage.getBoundingClientRect();
-    const x = (event.clientX - r.left) / r.width - 0.5;
-    const y = (event.clientY - r.top) / r.height - 0.5;
-    wrap.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 14}deg)`;
-  });
-  stage.addEventListener('pointerleave', () => {
-    wrap.style.transform = '';
-  });
+  attachTilt(stage, (x, y) => `rotateY(${x * 18}deg) rotateX(${-y * 14}deg)`, '', wrap);
   return stage;
 }

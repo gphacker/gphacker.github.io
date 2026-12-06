@@ -1,5 +1,6 @@
 import type { AgentReplay, ReplayLine } from '../content/schema';
 import { el, kicker } from '../ui/dom';
+import { attachTilt } from '../ui/glass';
 import { onVisible, prefersReducedMotion } from '../ui/motion';
 
 const LINE_GAP_SECONDS = 0.65;
@@ -59,16 +60,7 @@ export function renderAgentic(replay: AgentReplay): HTMLElement {
   const stage = el('div', { class: 'term-stage' }, [term, el('p', { class: 'caption', text: replay.caption })]);
   if (prefersReducedMotion()) term.classList.add('play');
   else onVisible(term, () => term.classList.add('play'));
-  stage.addEventListener('pointermove', (event) => {
-    if (prefersReducedMotion()) return;
-    const r = stage.getBoundingClientRect();
-    const x = (event.clientX - r.left) / r.width - 0.5;
-    const y = (event.clientY - r.top) / r.height - 0.5;
-    term.style.transform = `rotateY(${-14 + x * 12}deg) rotateX(${5 - y * 8}deg)`;
-  });
-  stage.addEventListener('pointerleave', () => {
-    term.style.transform = '';
-  });
+  attachTilt(stage, (x, y) => `rotateY(${-14 + x * 12}deg) rotateX(${5 - y * 8}deg)`, '', term);
   return el('section', { class: 'block', attrs: { id: 'agents', 'aria-label': 'Agentic engineering' } }, [
     el('div', { class: 'agentic' }, [
       el('div', {}, [kicker('02', 'Agentic engineering'), renderHeading(replay.heading), el('p', { class: 'lead', text: replay.lead }), el('div', { class: 'chips' }, replay.chips.map(renderChip))]),
