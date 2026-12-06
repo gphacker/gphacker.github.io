@@ -120,7 +120,7 @@ section.block { padding: var(--space-section) 6vw 0; max-width: 1320px; margin: 
 .contact h2 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: #c9d4ff; }
 .contact p { color: var(--muted); margin: 16px auto 28px; max-width: 520px; line-height: 1.55; }
 .contact .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-footer { text-align: center; font-family: var(--font-mono); font-size: 11px; color: #6b7390; padding: 0 0 40px; }
+footer { text-align: center; font-family: var(--font-mono); font-size: 11px; color: #8a93ad; padding: 0 0 40px; }
 
 
 @media (max-width: 900px) {
@@ -160,3 +160,5 @@ footer { text-align: center; font-family: var(--font-mono); font-size: 11px; col
   .iso-stage { height: 360px; transform: none; }
   .iso { transform: scale(.66) rotateX(58deg) rotateZ(-40deg); }
 }
+.hero-fallback { z-index: 1; }
+.hero-fallback .chips-fallback { z-index: 3; }

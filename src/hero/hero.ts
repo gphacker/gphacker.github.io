@@ -79,7 +79,7 @@ export async function mountHero(root: HTMLElement, content: SiteContent): Promis
     labels.remove();
     tip.remove();
     root.classList.add('is-fallback');
-    if (!root.querySelector('.hero-fallback')) root.prepend(renderFallback(content));
+    if (!root.querySelector('.hero-fallback')) root.append(renderFallback(content)); // after the text: CTA comes first in Tab order
     if (debug.enabled) window.__heroDebug = { tier: 'fallback', bubbleScreenPositions: () => [] };
   };
 
