@@ -16,7 +16,7 @@ describe('real content', () => {
   it('is what the browser bundle loads', () => {
     const content = getContent();
     expect(content.profile.surname).toBe('Gollapalli');
-    expect(content.profile.resumes).toEqual([]);
+    expect(content.profile.resumes.map((r) => r.file)).toEqual(['resumes/agentic-backend.pdf']);
     expect(content.skills.filter((s) => s.bubble)).toHaveLength(13);
   });
 });

@@ -28,6 +28,8 @@ export const ResumeSchema = z.object({
   label: text,
   file: z.string().regex(/^resumes\/[a-z0-9-]+\.pdf$/, 'must look like resumes/java-backend.pdf'),
   blurb: text,
+  /** The owner chose to publish their phone number in this PDF; skips the phone check for it only. */
+  showsPhone: z.boolean().optional(),
 });
 
 export const ProfileSchema = z.object({

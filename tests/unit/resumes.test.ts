@@ -69,6 +69,12 @@ describe('checkResumes', () => {
     expect(await checkResumes(profileWith('resumes/backend.pdf'), dir)).toEqual([]);
   });
 
+  it('accepts a phone number in a résumé explicitly marked showsPhone', async () => {
+    const dir = publicDirWith({ 'backend.pdf': await makePdf('Naveen  +91 98765 43210  Hyderabad') });
+    const profile = { ...profileWith('resumes/backend.pdf'), resumes: [{ label: 'Backend', file: 'resumes/backend.pdf', blurb: 'b', showsPhone: true }] };
+    expect(await checkResumes(profile, dir)).toEqual([]);
+  });
+
   it('reports a missing file', async () => {
     const dir = publicDirWith({});
     expect(await checkResumes(profileWith('resumes/backend.pdf'), dir)).toEqual([

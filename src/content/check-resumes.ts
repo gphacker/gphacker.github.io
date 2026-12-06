@@ -21,7 +21,7 @@ async function pdfText(bytes: Uint8Array): Promise<string> {
   }
 }
 
-async function checkOne(file: string, index: number, publicDir: string): Promise<string | null> {
+async function checkOne(file: string, index: number, publicDir: string, showsPhone: boolean): Promise<string | null> {
   let bytes: Uint8Array;
   try {
     bytes = new Uint8Array(await readFile(join(publicDir, file)));
@@ -34,12 +34,13 @@ async function checkOne(file: string, index: number, publicDir: string): Promise
   } catch (error: unknown) {
     return `public/${file}: cannot read PDF text: ${error instanceof Error ? error.message : String(error)}`;
   }
+  if (showsPhone) return null;
   const phone = findPhone(text);
   return phone ? `public/${file}: contains a phone number (${maskPhone(phone)})` : null;
 }
 
-/** Every listed résumé must exist and must not contain a phone number. Returns errors. */
+/** Every listed résumé must exist and, unless marked showsPhone, must not contain a phone number. Returns errors. */
 export async function checkResumes(profile: Profile, publicDir: string): Promise<string[]> {
-  const results = await Promise.all(profile.resumes.map((r, i) => checkOne(r.file, i, publicDir)));
+  const results = await Promise.all(profile.resumes.map((r, i) => checkOne(r.file, i, publicDir, r.showsPhone === true)));
   return results.filter((e): e is string => e !== null);
 }

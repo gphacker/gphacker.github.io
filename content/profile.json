@@ -11,7 +11,14 @@
     "github": "https://github.com/gphacker",
     "linkedin": "https://linkedin.com/in/naveengp"
   },
-  "resumes": [],
+  "resumes": [
+    {
+      "label": "Agentic AI & Backend",
+      "file": "resumes/agentic-backend.pdf",
+      "blurb": "Claude Code agents, Python (FastAPI), Java/Spring Boot, Kafka, AWS",
+      "showsPhone": true
+    }
+  ],
   "theme": {
     "lights": [
       "#6d4dff",
