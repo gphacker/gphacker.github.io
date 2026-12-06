@@ -60,7 +60,11 @@ describe('validateContent', () => {
     expect(result.warnings[0]).toBe('skills.json → skills: 21 skills marked bubble, hero shows the top 18 by level');
   });
 
-  it.todo('rejects phone-number-looking text in any field (Task 4)');
+  it('rejects phone-number-looking text in any field', () => {
+    const raw = validFixture();
+    raw['profile.json'].oneLiner = 'call +91 98765 43210';
+    expect(validateContent(raw).errors.join('\n')).toContain('profile.json → oneLiner: looks like a phone number');
+  });
 });
 
 describe('readContentDir', () => {

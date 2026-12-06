@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run check:resumes && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "validate": "tsx scripts/validate-content.ts",
@@ -16,6 +16,8 @@
     "@types/node": "^20.19.43",
     "@types/three": "^0.187.0",
     "jsdom": "^25.0.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.8.69",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vite": "^6.4.6",

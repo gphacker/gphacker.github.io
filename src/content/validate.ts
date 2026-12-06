@@ -1,4 +1,5 @@
 import type { ZodIssue } from 'zod';
+import { findPhone } from './phone';
 import { FILE_SCHEMAS, type SiteContent } from './schema';
 
 export const CONTENT_FILES = [
@@ -69,11 +70,29 @@ function checkSkills(skills: ParsedFiles['skills.json']): { errors: string[]; wa
   return { errors, warnings };
 }
 
+function collectStrings(value: unknown, path: ReadonlyArray<string | number>): Array<[string, string]> {
+  if (typeof value === 'string') return [[formatPath(path), value]];
+  if (Array.isArray(value)) return value.flatMap((v, i) => collectStrings(v, [...path, i]));
+  if (value && typeof value === 'object') {
+    return Object.entries(value).flatMap(([k, v]) => collectStrings(v, [...path, k]));
+  }
+  return [];
+}
+
+/** The site is public: no field in any content file may carry a phone number. */
+function checkPhones(raw: Record<ContentFile, unknown>): string[] {
+  return CONTENT_FILES.flatMap((file) =>
+    collectStrings(raw[file], [])
+      .filter(([, text]) => findPhone(text) !== null)
+      .map(([path]) => `${file} → ${path}: looks like a phone number (phone numbers must not be published)`),
+  );
+}
+
 /** Validates all content files, then cross-file rules. Never throws. */
 export function validateContent(raw: Record<ContentFile, unknown>): ValidationResult {
   const { parsed, errors } = parseFiles(raw);
   const skillChecks = parsed['skills.json'] ? checkSkills(parsed['skills.json']) : { errors: [], warnings: [] };
-  const allErrors = [...errors, ...skillChecks.errors];
+  const allErrors = [...errors, ...skillChecks.errors, ...checkPhones(raw)];
   if (allErrors.length > 0) return { content: null, errors: allErrors, warnings: skillChecks.warnings };
 
   const p = parsed as ParsedFiles;
