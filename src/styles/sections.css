@@ -151,3 +151,12 @@ footer { text-align: center; font-family: var(--font-mono); font-size: 11px; col
 .chips-fallback .chip i { width: 9px; height: 9px; border-radius: 50%; }
 .chip-proof { font-size: 12px; color: #c9d1e6; max-width: 220px; text-align: center; }
 @media (max-width: 900px) { .hero-fallback { padding-bottom: 46vh; } }
+.term .ln-caret { opacity: 0; }
+.term.play .ln-caret { animation: show .01s forwards; }
+.agentic .chips a.glass, .agentic .chips div.glass { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .term .ln, .term .ln-caret { opacity: 1; } }
+.iso-stage { overflow: clip; }
+@media (max-width: 600px) {
+  .iso-stage { height: 360px; transform: none; }
+  .iso { transform: scale(.66) rotateX(58deg) rotateZ(-40deg); }
+}
