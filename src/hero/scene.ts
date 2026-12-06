@@ -185,6 +185,7 @@ export async function createScene(canvas: HTMLCanvasElement, content: SiteConten
   let hovered: Bubble | null = null;
   let frame = 0;
   let running = false;
+  let disposed = false;
   const clock = new THREE.Clock();
 
   function layout(): void {
@@ -290,7 +291,7 @@ export async function createScene(canvas: HTMLCanvasElement, content: SiteConten
     pointer.client = { x: event.clientX - r.left, y: event.clientY - r.top };
     pointer.ndc.set((pointer.client.x / r.width) * 2 - 1, -(pointer.client.y / r.height) * 2 + 1);
     pointer.active = true;
-    if (!running) animate();
+    if (!running && !disposed) animate();
   };
   const onPointerLeave = (): void => {
     pointer.active = false;
@@ -301,6 +302,7 @@ export async function createScene(canvas: HTMLCanvasElement, content: SiteConten
   const resizeObserver = new ResizeObserver(() => {
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
+      if (disposed) return;
       layout();
       animate();
     }, 120);
@@ -315,7 +317,7 @@ export async function createScene(canvas: HTMLCanvasElement, content: SiteConten
 
   return {
     start() {
-      if (running) return;
+      if (running || disposed) return;
       running = true;
       clock.start();
       loop();
@@ -325,6 +327,8 @@ export async function createScene(canvas: HTMLCanvasElement, content: SiteConten
       cancelAnimationFrame(frame);
     },
     dispose() {
+      if (disposed) return;
+      disposed = true;
       running = false;
       cancelAnimationFrame(frame);
       window.clearTimeout(resizeTimer);

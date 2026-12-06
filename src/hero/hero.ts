@@ -55,13 +55,15 @@ async function startScene(canvas: HTMLCanvasElement, content: SiteContent, tier:
   return createScene(canvas, content, tier, (bubble, screen) => showTip(tip, bubble, screen));
 }
 
-/** Pauses rendering whenever the hero is off-screen. */
-function pauseOffscreen(root: HTMLElement, scene: HeroScene): void {
-  if (typeof IntersectionObserver === 'undefined') return;
-  new IntersectionObserver((entries) => {
+/** Pauses rendering whenever the hero is off-screen. Returns a function that stops watching. */
+function pauseOffscreen(root: HTMLElement, scene: HeroScene): () => void {
+  if (typeof IntersectionObserver === 'undefined') return () => undefined;
+  const observer = new IntersectionObserver((entries) => {
     if (entries.some((e) => e.isIntersecting)) scene.start();
     else scene.stop();
-  }).observe(root);
+  });
+  observer.observe(root);
+  return () => observer.disconnect();
 }
 
 /**
@@ -96,14 +98,17 @@ export async function mountHero(root: HTMLElement, content: SiteContent): Promis
       tier = 'fallback';
       break;
     }
+    let unwatch: () => void = () => undefined;
     canvas.addEventListener('webglcontextlost', () => {
+      unwatch();
       scene.dispose();
       fallBack();
     });
     scene.start();
     const settled = debug.tier !== null || (await probeFps()) >= MIN_FPS;
+    if (root.classList.contains('is-fallback')) return; // context lost while probing
     if (settled) {
-      pauseOffscreen(root, scene);
+      unwatch = pauseOffscreen(root, scene);
       if (debug.enabled) window.__heroDebug = { tier, bubbleScreenPositions: () => scene.bubbleScreenPositions() };
       return;
     }

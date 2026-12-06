@@ -72,6 +72,38 @@ test.describe('without WebGL', () => {
     await expect(chip).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#top .hero-fallback')).toContainText('Event pipeline sustaining 10K TPS');
     await expect(page.locator('#top canvas')).toHaveCount(0);
+    const short = page.locator('#top .hero-fallback button', { hasText: /^Angular$/ });
+    await short.click();
+    await expect(short).toHaveAttribute('aria-expanded', 'true');
     expect(errors).toEqual([]);
   });
+});
+
+test('a lost WebGL context switches to the fallback and stops all rendering', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => {
+    const w = window as unknown as { __rafCalls: number };
+    w.__rafCalls = 0;
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (cb) => {
+      w.__rafCalls += 1;
+      return raf(cb);
+    };
+  });
+  await page.goto('/?debug&tier=light');
+  await page.waitForFunction(() => (window as unknown as { __heroDebug?: HeroDebug }).__heroDebug?.tier === 'light', null, { timeout: 60_000 });
+  await page.evaluate(() => {
+    const canvas = document.querySelector('#top canvas') as HTMLCanvasElement;
+    (canvas.getContext('webgl2') ?? canvas.getContext('webgl'))?.getExtension('WEBGL_lose_context')?.loseContext();
+  });
+  await expect(page.locator('#top .hero-fallback')).toBeVisible();
+  await expect(page.locator('#top canvas')).toHaveCount(0);
+  await page.mouse.wheel(0, 3000);
+  await page.waitForTimeout(500);
+  await page.mouse.wheel(0, -3000);
+  await page.waitForTimeout(500);
+  const before = await page.evaluate(() => (window as unknown as { __rafCalls: number }).__rafCalls);
+  await page.waitForTimeout(1000);
+  const after = await page.evaluate(() => (window as unknown as { __rafCalls: number }).__rafCalls);
+  expect(after - before).toBeLessThan(5);
 });

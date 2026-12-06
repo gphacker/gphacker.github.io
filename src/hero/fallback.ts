@@ -17,9 +17,8 @@ function renderChip(name: string, proof: string, color: string): HTMLElement {
     button.setAttribute('aria-expanded', String(open));
     detail.hidden = !open;
   };
+  // Click only: a <button> already answers Enter and Space, and focus-to-open fought the click.
   button.addEventListener('click', () => toggle(button.getAttribute('aria-expanded') !== 'true'));
-  button.addEventListener('focus', () => toggle(true));
-  button.addEventListener('blur', () => toggle(false));
   return el('li', {}, [button, detail]);
 }
 
