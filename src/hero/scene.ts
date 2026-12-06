@@ -4,7 +4,7 @@ import { Font } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import type { SiteContent } from '../content/schema';
 import fontData from './fonts/space-grotesk-bold.typeface.json';
-import { FRAME_HEIGHT, layoutBubbles, type BubbleSpec, type Rect } from './layout';
+import { CAMERA_DISTANCE, FRAME_HEIGHT, layoutBubbles, placeAtDepth, type BubbleSpec, type Rect } from './layout';
 import { TIER_CONFIG, type SceneTier } from './tier';
 import { prefersReducedMotion } from '../ui/motion';
 
@@ -17,7 +17,7 @@ export interface HeroScene {
 
 export type HoverHandler = (bubble: BubbleSpec | null, screen: { x: number; y: number }) => void;
 
-const CAMERA_Z = 13;
+const CAMERA_Z = CAMERA_DISTANCE;
 const NAME_Y = 1.25;
 const NAME_SIZE = 1.35;
 /** The name spans this share of the frame width (as in the approved design), up to NAME_MAX_WIDTH world units. */
@@ -106,6 +106,26 @@ function domRect(element: Element | null, canvas: HTMLCanvasElement, aspect: num
   };
 }
 
+const LABEL_FONT_PX = 11.5;
+const LABEL_PAD_PX = 4;
+
+/** Measures each label once at full size; returns half-widths in world units for this canvas height. */
+function measureLabels(names: readonly string[], labels: HTMLElement, canvas: HTMLCanvasElement): (name: string) => number {
+  const probe = document.createElement('span');
+  probe.className = 'sk';
+  probe.style.visibility = 'hidden';
+  labels.append(probe);
+  const widths = new Map(
+    names.map((name) => {
+      probe.textContent = name;
+      return [name, probe.getBoundingClientRect().width] as const;
+    }),
+  );
+  probe.remove();
+  const unit = FRAME_HEIGHT / Math.max(1, canvas.clientHeight);
+  return (name) => ((widths.get(name) ?? 0) / 2 + LABEL_PAD_PX) * unit;
+}
+
 interface Bubble {
   readonly spec: BubbleSpec;
   readonly group: THREE.Group;
@@ -127,15 +147,17 @@ function makeBubble(spec: BubbleSpec, glassBubbles: boolean, labels: HTMLElement
         opacity: 0.45,
         envMapIntensity: 1.6,
       });
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(spec.radius, 32, 32), shellMaterial);
+  const at = placeAtDepth(spec);
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(at.radius, 32, 32), shellMaterial);
   const coreShare = glassBubbles ? 0.42 : 0.7;
-  const core = new THREE.Mesh(new THREE.SphereGeometry(spec.radius * coreShare, 20, 20), new THREE.MeshBasicMaterial({ color: spec.color }));
+  const core = new THREE.Mesh(new THREE.SphereGeometry(at.radius * coreShare, 20, 20), new THREE.MeshBasicMaterial({ color: spec.color }));
   const group = new THREE.Group();
   group.add(shell, core);
-  group.position.set(spec.x, spec.y, spec.z);
+  group.position.set(at.x, at.y, at.z);
   const label = document.createElement('span');
   label.className = 'sk';
   label.textContent = spec.name;
+  label.style.fontSize = `${LABEL_FONT_PX * spec.labelScale}px`;
   labels.append(label);
   return { spec, group, shell, label };
 }
@@ -153,6 +175,7 @@ export async function createScene(canvas: HTMLCanvasElement, content: SiteConten
   const labels = stage?.querySelector<HTMLElement>('.labels');
   if (!stage || !labels) throw new Error('hero stage is missing its label layer');
 
+  await document.fonts?.ready; // labels are measured in the real label font
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: tier === 'full', powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, settings.maxDpr));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -211,7 +234,12 @@ export async function createScene(canvas: HTMLCanvasElement, content: SiteConten
       (r): r is Rect => r !== null,
     );
 
-    const specs = layoutBubbles(content.skills, content.areas, { aspect, cap: settings.cap, keepOut });
+    const labelHalfWidth = measureLabels(
+      content.skills.filter((sk) => sk.bubble).map((sk) => sk.name),
+      labels as HTMLElement,
+      canvas,
+    );
+    const specs = layoutBubbles(content.skills, content.areas, { aspect, cap: settings.cap, keepOut, labelHalfWidth });
     bubbles.forEach((b) => {
       scene.remove(b.group);
       b.label.remove();
@@ -251,7 +279,7 @@ export async function createScene(canvas: HTMLCanvasElement, content: SiteConten
       pointerWorld.multiplyScalar(-camera.position.z / pointerWorld.z).add(camera.position);
     }
     bubbles.forEach((b, i) => {
-      const home = b.spec;
+      const home = placeAtDepth(b.spec);
       let x = home.x + Math.sin(t * 0.6 + i) * 0.06;
       let y = home.y + Math.cos(t * 0.5 + i * 1.3) * 0.08;
       if (!reduced && pointer.active && b !== hovered) {

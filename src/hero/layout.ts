@@ -14,6 +14,10 @@ export interface BubbleSpec {
   readonly proof: string;
   readonly level: number;
   readonly radius: number;
+  /** Half-width of the space the bubble and its label claim: max(radius, label half-width × labelScale). */
+  readonly halfWidth: number;
+  /** Scale for the label text (1 = full size); shrinks with the bubbles when space is tight. */
+  readonly labelScale: number;
   readonly x: number;
   readonly y: number;
   readonly z: number;
@@ -24,14 +28,18 @@ export interface LayoutOptions {
   readonly aspect: number;
   readonly cap: number;
   readonly keepOut: readonly Rect[];
+  /** Half-width of a skill's label in world units at full size. Omit to ignore labels. */
+  readonly labelHalfWidth?: (name: string) => number;
 }
 
+/** Hero camera distance from the z = 0 plane. */
+export const CAMERA_DISTANCE = 13;
 /** Visible world height at z = 0 for the hero camera (fov 38°, distance 13). */
-export const FRAME_HEIGHT = 2 * 13 * Math.tan((19 * Math.PI) / 180);
+export const FRAME_HEIGHT = 2 * CAMERA_DISTANCE * Math.tan((19 * Math.PI) / 180);
 export const MIN_GAP = 0.08;
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-const RELAX_ITERATIONS = 200;
+const GRID_STEP = 0.05;
 const SHRINK_STEP = 0.9;
 const MAX_SHRINKS = 30;
 const DEPTH_STEPS = [-0.9, -0.3, 0.3, 0.9];
@@ -40,10 +48,17 @@ export function radiusForLevel(level: number): number {
   return 0.26 + level * 0.07;
 }
 
+/** A bubble's claimed box: halfW wide (bubble or label, whichever is wider), r tall. */
 interface Body {
-  x: number;
-  y: number;
+  readonly x: number;
+  readonly y: number;
   readonly r: number;
+  readonly hw: number;
+}
+
+interface Frame {
+  readonly halfW: number;
+  readonly halfH: number;
 }
 
 function selectSkills(skills: readonly Skill[], cap: number): Skill[] {
@@ -55,123 +70,79 @@ function selectSkills(skills: readonly Skill[], cap: number): Skill[] {
 }
 
 /** Sunflower seeds on an ellipse that fills the frame: even spread, deterministic. */
-function seed(count: number, radii: readonly number[], halfW: number, halfH: number): Body[] {
-  return radii.map((r, i) => {
-    const t = Math.sqrt((i + 0.5) / count);
+function seed(sizes: ReadonlyArray<{ r: number; hw: number }>, frame: Frame): Body[] {
+  return sizes.map(({ r, hw }, i) => {
+    const t = Math.sqrt((i + 0.5) / sizes.length);
     const angle = i * GOLDEN_ANGLE;
-    return { x: Math.cos(angle) * t * (halfW - r), y: Math.sin(angle) * t * (halfH - r), r };
+    return { x: Math.cos(angle) * t * Math.max(0, frame.halfW - hw), y: Math.sin(angle) * t * Math.max(0, frame.halfH - r), r, hw };
   });
 }
 
-function separatePair(a: Body, b: Body): boolean {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const dist = Math.hypot(dx, dy);
-  const need = a.r + b.r + MIN_GAP;
-  if (dist >= need) return false;
-  // Coincident centres: push along a fixed, deterministic direction.
-  const [ux, uy] = dist > 1e-9 ? [dx / dist, dy / dist] : [1, 0];
-  const push = (need - dist) / 2 + 1e-6;
-  a.x -= ux * push;
-  a.y -= uy * push;
-  b.x += ux * push;
-  b.y += uy * push;
-  return true;
+function hitsRect(b: Body, rect: Rect): boolean {
+  return b.x + b.hw > rect.x && b.x - b.hw < rect.x + rect.w && b.y + b.r > rect.y && b.y - b.r < rect.y + rect.h;
 }
 
-function escapeRect(b: Body, rect: Rect, halfW: number, halfH: number): boolean {
-  const cx = Math.max(rect.x, Math.min(b.x, rect.x + rect.w));
-  const cy = Math.max(rect.y, Math.min(b.y, rect.y + rect.h));
-  const dist = Math.hypot(b.x - cx, b.y - cy);
-  if (dist >= b.r) return false;
-  if (dist > 1e-9) {
-    const push = b.r - dist + 1e-6;
-    b.x += ((b.x - cx) / dist) * push;
-    b.y += ((b.y - cy) / dist) * push;
-    return true;
-  }
-  // Centre inside the rect: leave through the nearest edge that stays inside the frame.
-  const inFrame = (p: { x: number; y: number }): boolean => Math.abs(p.x) + b.r <= halfW && Math.abs(p.y) + b.r <= halfH;
-  const exits = [
-    { d: b.x - rect.x, x: rect.x - b.r - 1e-6, y: b.y },
-    { d: rect.x + rect.w - b.x, x: rect.x + rect.w + b.r + 1e-6, y: b.y },
-    { d: b.y - rect.y, x: b.x, y: rect.y - b.r - 1e-6 },
-    { d: rect.y + rect.h - b.y, x: b.x, y: rect.y + rect.h + b.r + 1e-6 },
-  ]
-    .filter(inFrame)
-    .sort((p, q) => p.d - q.d);
-  const best = exits[0];
-  if (best) {
-    b.x = best.x;
-    b.y = best.y;
-  }
-  return true;
+function boxesClash(a: Body, b: Body): boolean {
+  return Math.abs(a.x - b.x) < a.hw + b.hw + MIN_GAP && Math.abs(a.y - b.y) < a.r + b.r + MIN_GAP;
 }
 
-function clampToFrame(b: Body, halfW: number, halfH: number): boolean {
-  const x = Math.max(-halfW + b.r, Math.min(halfW - b.r, b.x));
-  const y = Math.max(-halfH + b.r, Math.min(halfH - b.r, b.y));
-  const moved = x !== b.x || y !== b.y;
-  b.x = x;
-  b.y = y;
-  return moved;
-}
-
-/** One relaxation pass over all constraints. */
-function relaxOnce(bodies: Body[], keepOut: readonly Rect[], halfW: number, halfH: number): void {
-  for (let i = 0; i < bodies.length; i++) {
-    for (let j = i + 1; j < bodies.length; j++) separatePair(bodies[i] as Body, bodies[j] as Body);
+/** Every grid point where a box of this size sits fully inside the frame. */
+function candidates(r: number, hw: number, frame: Frame): Array<{ x: number; y: number }> {
+  const points: Array<{ x: number; y: number }> = [];
+  for (let y = -frame.halfH + r; y <= frame.halfH - r + 1e-9; y += GRID_STEP) {
+    for (let x = -frame.halfW + hw; x <= frame.halfW - hw + 1e-9; x += GRID_STEP) points.push({ x, y });
   }
-  for (const b of bodies) {
-    for (const rect of keepOut) escapeRect(b, rect, halfW, halfH);
-    clampToFrame(b, halfW, halfH);
-  }
-}
-
-function rectDistance(b: Body, rect: Rect): number {
-  const cx = Math.max(rect.x, Math.min(b.x, rect.x + rect.w));
-  const cy = Math.max(rect.y, Math.min(b.y, rect.y + rect.h));
-  return Math.hypot(b.x - cx, b.y - cy);
-}
-
-/** True when every constraint holds: no overlaps, clear of keepOut, inside the frame. */
-function isValid(bodies: readonly Body[], keepOut: readonly Rect[], halfW: number, halfH: number): boolean {
-  for (let i = 0; i < bodies.length; i++) {
-    const a = bodies[i] as Body;
-    if (Math.abs(a.x) + a.r > halfW + 1e-9 || Math.abs(a.y) + a.r > halfH + 1e-9) return false;
-    if (keepOut.some((rect) => rectDistance(a, rect) < a.r)) return false;
-    for (let j = i + 1; j < bodies.length; j++) {
-      const b = bodies[j] as Body;
-      if (Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r + MIN_GAP) return false;
-    }
-  }
-  return true;
-}
-
-/** Runs relaxation; returns the settled bodies, or null if they never stopped colliding. */
-function settle(radii: readonly number[], keepOut: readonly Rect[], halfW: number, halfH: number): Body[] | null {
-  const bodies = seed(radii.length, radii, halfW, halfH);
-  for (let i = 0; i < RELAX_ITERATIONS; i++) {
-    if (isValid(bodies, keepOut, halfW, halfH)) return bodies;
-    relaxOnce(bodies, keepOut, halfW, halfH);
-  }
-  return isValid(bodies, keepOut, halfW, halfH) ? bodies : null;
+  return points;
 }
 
 /**
- * Places the top `cap` bubble skills around the name: no overlaps, clear of every keepOut rect,
- * inside the frame. If they do not fit at full size, all radii shrink together until they do.
+ * Greedy placement, biggest first: each box takes the free grid point nearest its sunflower seed,
+ * clear of keepOut and of the boxes already placed. Deterministic and never oscillates.
+ */
+function settle(sizes: ReadonlyArray<{ r: number; hw: number }>, keepOut: readonly Rect[], frame: Frame): Body[] | null {
+  if (sizes.some((s) => s.hw > frame.halfW || s.r > frame.halfH)) return null;
+  const seeds = seed(sizes, frame);
+  const order = sizes.map((_, i) => i).sort((a, b) => (sizes[b]?.r ?? 0) - (sizes[a]?.r ?? 0) || a - b);
+  const placed: Body[] = [];
+  const result: Body[] = [];
+  for (const i of order) {
+    const target = seeds[i] as Body;
+    let best: Body | null = null;
+    let bestDistance = Infinity;
+    for (const p of candidates(target.r, target.hw, frame)) {
+      const box: Body = { x: p.x, y: p.y, r: target.r, hw: target.hw };
+      const distance = Math.hypot(p.x - target.x, p.y - target.y);
+      if (distance >= bestDistance) continue;
+      if (keepOut.some((rect) => hitsRect(box, rect)) || placed.some((other) => boxesClash(box, other))) continue;
+      best = box;
+      bestDistance = distance;
+    }
+    if (!best) return null;
+    placed.push(best);
+    result[i] = best;
+  }
+  return result;
+}
+
+/**
+ * Places the top `cap` bubble skills around the name: bubbles and their labels never overlap,
+ * stay clear of every keepOut rect and inside the frame. If they do not fit at full size,
+ * bubbles and labels shrink together until they do.
  */
 export function layoutBubbles(skills: readonly Skill[], areas: readonly Area[], opts: LayoutOptions): BubbleSpec[] {
   const chosen = selectSkills(skills, opts.cap);
-  const halfW = (FRAME_HEIGHT * opts.aspect) / 2;
-  const halfH = FRAME_HEIGHT / 2;
+  const frame: Frame = { halfW: (FRAME_HEIGHT * opts.aspect) / 2, halfH: FRAME_HEIGHT / 2 };
   const colorOf = new Map(areas.map((a) => [a.id, a.color]));
+  const labelHalf = chosen.map((s) => opts.labelHalfWidth?.(s.name) ?? 0);
 
   let scale = 1;
   let bodies: Body[] | null = null;
   for (let attempt = 0; attempt <= MAX_SHRINKS && !bodies; attempt++) {
-    bodies = settle(chosen.map((s) => radiusForLevel(s.level) * scale), opts.keepOut, halfW, halfH);
+    const sizes = chosen.map((s, i) => {
+      const r = radiusForLevel(s.level) * scale;
+      return { r, hw: Math.max(r, (labelHalf[i] ?? 0) * scale) };
+    });
+    bodies = settle(sizes, opts.keepOut, frame);
     if (!bodies) scale *= SHRINK_STEP;
   }
   if (!bodies) return [];
@@ -184,9 +155,20 @@ export function layoutBubbles(skills: readonly Skill[], areas: readonly Area[], 
       proof: skill.proof ?? '',
       level: skill.level,
       radius: body.r,
+      halfWidth: body.hw,
+      labelScale: scale,
       x: body.x,
       y: body.y,
       z: DEPTH_STEPS[i % DEPTH_STEPS.length] ?? 0,
     };
   });
+}
+
+/**
+ * Layout happens on the z = 0 plane; a bubble at depth z would project larger and further out.
+ * Scales its position and radius so it lands exactly on its laid-out spot and size.
+ */
+export function placeAtDepth(spec: BubbleSpec): { x: number; y: number; z: number; radius: number } {
+  const k = (CAMERA_DISTANCE - spec.z) / CAMERA_DISTANCE;
+  return { x: spec.x * k, y: spec.y * k, z: spec.z, radius: spec.radius * k };
 }

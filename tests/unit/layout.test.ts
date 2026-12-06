@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FRAME_HEIGHT, MIN_GAP, layoutBubbles, radiusForLevel, type BubbleSpec, type Rect } from '../../src/hero/layout';
+import { CAMERA_DISTANCE, FRAME_HEIGHT, MIN_GAP, layoutBubbles, placeAtDepth, radiusForLevel, type BubbleSpec, type Rect } from '../../src/hero/layout';
 import type { Area, Skill } from '../../src/content/schema';
 
 const areas: Area[] = [
@@ -93,10 +93,82 @@ describe('layoutBubbles', () => {
   });
 });
 
+describe('layoutBubbles with labels', () => {
+  /** ~11.5 px monospace label at an 812 px tall canvas: about 0.04 world units per character, each side. */
+  const labelHalfWidth = (name: string): number => name.length * 0.04 + 0.05;
+  const labelled = skills(18).map((s, i) => (i === 0 ? { ...s, level: 5 } : s));
+
+  function boxesOverlap(a: BubbleSpec, b: BubbleSpec): boolean {
+    return Math.abs(a.x - b.x) < a.halfWidth + b.halfWidth + MIN_GAP - 1e-9 && Math.abs(a.y - b.y) < a.radius + b.radius + MIN_GAP - 1e-9;
+  }
+
+  function boxHitsRect(b: BubbleSpec, r: Rect): boolean {
+    return b.x + b.halfWidth > r.x + 1e-9 && b.x - b.halfWidth < r.x + r.w - 1e-9 && b.y + b.radius > r.y + 1e-9 && b.y - b.radius < r.y + r.h - 1e-9;
+  }
+
+  for (const aspect of ASPECTS) {
+    it(`label boxes never overlap each other, keepOut or the frame edge at aspect ${aspect.toFixed(2)}`, () => {
+      const keepOut = keepOutFor(aspect);
+      const result = layoutBubbles(labelled, areas, { aspect, cap: 18, keepOut, labelHalfWidth });
+      expect(result).toHaveLength(18);
+      const halfW = (FRAME_HEIGHT * aspect) / 2;
+      for (let i = 0; i < result.length; i++) {
+        const a = result[i] as BubbleSpec;
+        expect(a.halfWidth).toBeGreaterThanOrEqual(Math.max(a.radius, labelHalfWidth(a.name) * a.labelScale) - 1e-9);
+        expect(Math.abs(a.x) + a.halfWidth).toBeLessThanOrEqual(halfW + 1e-9);
+        for (const r of keepOut) expect(boxHitsRect(a, r), a.name).toBe(false);
+        for (let j = i + 1; j < result.length; j++) expect(boxesOverlap(a, result[j] as BubbleSpec), `${a.name} vs ${result[j]?.name}`).toBe(false);
+      }
+    });
+  }
+
+  it('keeps labels at full size when there is room', () => {
+    const result = layoutBubbles(skills(6), areas, { aspect: 16 / 9, cap: 18, keepOut: [], labelHalfWidth });
+    expect(result.every((b) => b.labelScale === 1)).toBe(true);
+  });
+});
+
 describe('radiusForLevel', () => {
   it('grows with level', () => {
     expect(radiusForLevel(1)).toBeCloseTo(0.33);
     expect(radiusForLevel(5)).toBeCloseTo(0.61);
     expect(radiusForLevel(4)).toBeGreaterThan(radiusForLevel(3));
+  });
+});
+
+describe('layoutBubbles with overlapping keep-out rects', () => {
+  // Measured from the real hero at 945×880: the nav pill overlaps the legend row and pokes past the frame top.
+  const realKeepOut: Rect[] = [
+    { x: -4.0955, y: 0.1951, w: 8.191, h: 2.1099 },
+    { x: -4.4802, y: -4.0996, w: 8.9604, h: 2.6459 },
+    { x: -4.4802, y: 3.1479, w: 6.2174, h: 0.6424 },
+    { x: -2.5059, y: 3.6667, w: 5.0119, h: 0.8968 },
+  ];
+
+  it('uses the free space instead of shrinking to unreadable sizes', () => {
+    const specs = layoutBubbles(skills(13), areas, { aspect: 945 / 880, cap: 18, keepOut: realKeepOut, labelHalfWidth: () => 0.4 });
+    expect(specs[0]?.labelScale).toBeGreaterThanOrEqual(0.7);
+  });
+
+  it('still places every bubble clear of all of them', () => {
+    const specs = layoutBubbles(skills(13), areas, { aspect: 945 / 880, cap: 18, keepOut: realKeepOut, labelHalfWidth: () => 0.4 });
+    expect(specs).toHaveLength(13);
+    for (const s of specs) {
+      for (const r of realKeepOut) {
+        expect(s.x + s.halfWidth > r.x && s.x - s.halfWidth < r.x + r.w && s.y + s.radius > r.y && s.y - s.radius < r.y + r.h).toBe(false);
+      }
+    }
+  });
+});
+
+describe('placeAtDepth', () => {
+  it('puts a bubble at depth z where it projects onto its laid-out spot and size', () => {
+    const spec = { x: 3, y: -2, z: 0.9, radius: 0.5 } as BubbleSpec;
+    const placed = placeAtDepth(spec);
+    const toScreenPlane = CAMERA_DISTANCE / (CAMERA_DISTANCE - placed.z);
+    expect(placed.z).toBe(0.9);
+    expect(placed.x * toScreenPlane).toBeCloseTo(3);
+    expect(placed.y * toScreenPlane).toBeCloseTo(-2);
+    expect(placed.radius * toScreenPlane).toBeCloseTo(0.5);
   });
 });
