@@ -1,0 +1,23 @@
+{
+  "firstName": "NAVEEN",
+  "fullName": "Venkata Naveen Kumar Gollapalli",
+  "surname": "Gollapalli",
+  "eyebrow": "Software engineer · backend · agentic",
+  "oneLiner": "I design systems that stay correct when things go wrong, and I build the AI agents that help me build them.",
+  "availability": "Available from 25 Dec 2026",
+  "location": "Hyderabad, India",
+  "email": "naveengollapalli100@gmail.com",
+  "links": {
+    "github": "https://github.com/gphacker",
+    "linkedin": "https://linkedin.com/in/naveengp"
+  },
+  "resumes": [],
+  "theme": {
+    "lights": [
+      "#6d4dff",
+      "#00a3c8",
+      "#ff5fa2",
+      "#ffb84d"
+    ]
+  }
+}

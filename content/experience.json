@@ -1,0 +1,37 @@
+{
+  "experience": [
+    {
+      "title": "Junior Software Engineer",
+      "company": "Quick Thoughts Solutions",
+      "location": "Hyderabad",
+      "period": "Jul 2024 – Dec 2026",
+      "domain": "Java / Spring Boot microservices for a mobility and electronic-toll payments platform.",
+      "highlights": [
+        {
+          "value": "10K TPS",
+          "text": "Kafka ingestion pipeline with dead-letter topics and autoscaling"
+        },
+        {
+          "value": "Exactly-once",
+          "text": "refund saga across 3 services, through crashes and retries"
+        },
+        {
+          "value": "0 double charges",
+          "text": "across scaled pods, via atomic claims and deduplication"
+        },
+        {
+          "value": "5 GB in 3.5 s",
+          "text": "7.8 M-record file split with zero-copy I/O"
+        },
+        {
+          "value": "Config, not code",
+          "text": "pricing rules ship without deployments"
+        },
+        {
+          "value": "US & Middle East",
+          "text": "product demos presented directly to clients"
+        }
+      ]
+    }
+  ]
+}

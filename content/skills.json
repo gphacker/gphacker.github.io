@@ -1,0 +1,290 @@
+{
+  "areas": [
+    {
+      "id": "backend",
+      "label": "Backend",
+      "color": "#5fd4ff"
+    },
+    {
+      "id": "data",
+      "label": "Data & messaging",
+      "color": "#4fe3a8"
+    },
+    {
+      "id": "infra",
+      "label": "Cloud & infra",
+      "color": "#ffc861"
+    },
+    {
+      "id": "frontend",
+      "label": "Frontend",
+      "color": "#ff8fc0"
+    },
+    {
+      "id": "agentic",
+      "label": "Agentic AI & ML",
+      "color": "#c79bff"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Java",
+      "area": "backend",
+      "level": 5,
+      "bubble": true,
+      "proof": "2.5 years shipping production microservices"
+    },
+    {
+      "name": "Spring Boot",
+      "area": "backend",
+      "level": 5,
+      "bubble": true,
+      "proof": "Every backend service I have built"
+    },
+    {
+      "name": "Spring MVC",
+      "area": "backend",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Spring Cloud Gateway",
+      "area": "backend",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Spring Data JPA",
+      "area": "backend",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Hibernate",
+      "area": "backend",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Microservices",
+      "area": "backend",
+      "level": 4,
+      "bubble": true,
+      "proof": "Split a monolith into domain services"
+    },
+    {
+      "name": "REST",
+      "area": "backend",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "SOAP",
+      "area": "backend",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "OpenAPI",
+      "area": "backend",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Saga",
+      "area": "backend",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Outbox",
+      "area": "backend",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Kafka",
+      "area": "data",
+      "level": 5,
+      "bubble": true,
+      "proof": "Event pipeline sustaining 10K TPS"
+    },
+    {
+      "name": "Kafka Connect",
+      "area": "data",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Debezium CDC",
+      "area": "data",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Apicurio",
+      "area": "data",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "MongoDB",
+      "area": "data",
+      "level": 4,
+      "bubble": true,
+      "proof": "Change data capture with Debezium"
+    },
+    {
+      "name": "PostgreSQL",
+      "area": "data",
+      "level": 3,
+      "bubble": true,
+      "proof": "ParikshaHub: one schema per service"
+    },
+    {
+      "name": "MySQL",
+      "area": "data",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Redis",
+      "area": "data",
+      "level": 3,
+      "bubble": true,
+      "proof": "Atomic claims that stop double charges"
+    },
+    {
+      "name": "Docker",
+      "area": "infra",
+      "level": 3,
+      "bubble": true,
+      "proof": "ParikshaHub runs with one command"
+    },
+    {
+      "name": "Kubernetes",
+      "area": "infra",
+      "level": 4,
+      "bubble": true,
+      "proof": "Autoscaling consumers on Kafka lag (KEDA)"
+    },
+    {
+      "name": "KEDA",
+      "area": "infra",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "AWS",
+      "area": "infra",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Jenkins",
+      "area": "infra",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Maven",
+      "area": "infra",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Prometheus",
+      "area": "infra",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Grafana",
+      "area": "infra",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Keycloak",
+      "area": "infra",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "OpenFGA",
+      "area": "infra",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "TypeScript",
+      "area": "frontend",
+      "level": 3,
+      "bubble": true,
+      "proof": "ParikshaHub services and web UI"
+    },
+    {
+      "name": "Angular",
+      "area": "frontend",
+      "level": 2,
+      "bubble": true,
+      "proof": "Operations console screens"
+    },
+    {
+      "name": "RxJS",
+      "area": "frontend",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "HTML",
+      "area": "frontend",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "CSS",
+      "area": "frontend",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Claude Code",
+      "area": "agentic",
+      "level": 5,
+      "bubble": true,
+      "proof": "Custom skills and sub-agents for spec-driven dev"
+    },
+    {
+      "name": "MCP servers",
+      "area": "agentic",
+      "level": 4,
+      "bubble": true,
+      "proof": "Repo-scoped tool servers for my agents"
+    },
+    {
+      "name": "Sub-agents",
+      "area": "agentic",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Spec-driven dev",
+      "area": "agentic",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "Keras",
+      "area": "agentic",
+      "level": 3,
+      "bubble": false
+    },
+    {
+      "name": "scikit-learn",
+      "area": "agentic",
+      "level": 3,
+      "bubble": false
+    }
+  ]
+}

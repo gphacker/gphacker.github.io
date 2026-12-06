@@ -1,0 +1,136 @@
+{
+  "projects": [
+    {
+      "id": "parikshahub",
+      "kind": "featured",
+      "title": "ParikshaHub",
+      "tagline": "An exam platform that doesn't double-charge.",
+      "summary": "An exam system for a fictional recruitment board: 9 lakh applicants, 450 centres, 3 shifts and paper OMR answer sheets. Six services that only talk through events and queues, plus a runner that injects faults and checks that the rules still hold.",
+      "stack": [
+        "Java",
+        "TypeScript",
+        "PostgreSQL",
+        "Redis",
+        "S3",
+        "Docker"
+      ],
+      "stats": [
+        {
+          "value": "6",
+          "label": "event-driven services"
+        },
+        {
+          "value": "9 L",
+          "label": "applicants allocated"
+        },
+        {
+          "value": "148/s",
+          "label": "admit cards with 4 workers"
+        }
+      ],
+      "stories": [
+        {
+          "tag": "Problem 1 · Payments",
+          "title": "A fee charged exactly once, even when the gateway calls back twice, an hour late.",
+          "problem": "The gateway times out, then sends the success callback twice, the second one an hour later.",
+          "decision": "Trust status queries over callbacks, verify every callback's signature, and settle each payment intent idempotently.",
+          "result": "Scenario 1 passes: at most one charge per applicant, checked automatically."
+        },
+        {
+          "tag": "Problem 2 · Allocation",
+          "title": "9 lakh applicants seated, no centre over capacity, and the same answer every run.",
+          "problem": "District preferences, accessibility needs (ground floor, scribe) and hard seat limits.",
+          "decision": "A deterministic, seeded allocation that places accessibility needs first and can be re-run safely.",
+          "result": "No overfill, every need met, and an identical output on re-run. Scenario 2 runs at full scale."
+        },
+        {
+          "tag": "Problem 3 · Scanning",
+          "title": "An upload that breaks halfway resumes, and the same batch sent twice doubles nothing.",
+          "problem": "Hubs upload OMR sheets over bad networks, and two hubs may send the same batch.",
+          "decision": "Resumable uploads keyed by content. A sheet whose bytes differ is flagged, never silently replaced.",
+          "result": "Every sheet is stored once, intact, read once and scored."
+        },
+        {
+          "tag": "Problem 4 · Bulk work",
+          "title": "Kill a worker halfway through admit cards, and none go missing or get duplicated.",
+          "problem": "Bulk jobs must survive workers crashing mid-run.",
+          "decision": "Jobs go back to the queue on failure, and completion is checked against invariants.",
+          "result": "75 cards/s with 1 worker, 148/s with 4 (measured), with no gaps after a kill."
+        }
+      ],
+      "thinking": {
+        "quote": "The brief said marks change \"between the provisional and the final result\", but also that nothing is published until every sheet is scored against the final key.",
+        "decision": "Before the final key, publish the provisional key and each candidate's own responses, never a result. \"Why did my marks change?\" is answered by a per-candidate diff across key versions."
+      },
+      "blueprint": {
+        "data": [
+          "Postgres",
+          "Redis",
+          "S3"
+        ],
+        "services": [
+          "payments",
+          "registration",
+          "allocation",
+          "admit-cards",
+          "scanning",
+          "scoring"
+        ],
+        "ui": [
+          "Candidate page",
+          "Ops console",
+          "Scanning hubs"
+        ],
+        "hot": "payments"
+      },
+      "links": [
+        {
+          "label": "Code on GitHub",
+          "url": "https://github.com/gphacker/parikshahub"
+        },
+        {
+          "label": "Walkthrough video",
+          "url": "https://drive.google.com/file/d/1025j7Sj31CyUh1M2mobaL9nMA2u3jRhg/view"
+        },
+        {
+          "label": "Design decisions (solution.md)",
+          "url": "https://github.com/gphacker/parikshahub/blob/main/docs/solution.md"
+        }
+      ]
+    },
+    {
+      "id": "inappropriate-language",
+      "kind": "college",
+      "title": "AI-based identification of inappropriate language",
+      "tagline": "ML · NLP · 5 months",
+      "summary": "Classifies user comments as hate speech, inappropriate or appropriate, with iterative testing to tune the model.",
+      "stack": [
+        "Keras",
+        "scikit-learn",
+        "Pandas"
+      ],
+      "stats": [],
+      "stories": [],
+      "links": [
+        {
+          "label": "Code on GitHub",
+          "url": "https://github.com/gphacker/AI-Based-Indentification-of-Inappropriate-Language"
+        }
+      ]
+    },
+    {
+      "id": "crop-yield",
+      "kind": "college",
+      "title": "Crop yield prediction",
+      "tagline": "ML · Regression · 2 months",
+      "summary": "Compared KNN, logistic regression, decision trees and random forest, and refined the inputs with stakeholders.",
+      "stack": [
+        "scikit-learn",
+        "Python"
+      ],
+      "stats": [],
+      "stories": [],
+      "links": []
+    }
+  ]
+}
