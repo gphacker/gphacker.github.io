@@ -5,6 +5,7 @@ import './styles/sections.css';
 import { getContent } from './content/load';
 import { mountHero } from './hero/hero';
 import { renderAgentic } from './sections/agentic';
+import { renderBlueprint } from './sections/blueprint';
 import { renderCaseStudy } from './sections/case-study';
 import { renderContact } from './sections/contact';
 import { renderEarlier } from './sections/earlier';
@@ -25,7 +26,7 @@ function mount(): void {
   app.append(
     ...[
       hero,
-      featured ? renderCaseStudy(featured, null) : null,
+      featured ? renderCaseStudy(featured, featured.blueprint ? renderBlueprint(featured.blueprint) : null) : null,
       renderAgentic(content.agentReplay),
       renderExperience(content.experience),
       renderEarlier(content.projects),
