@@ -3,6 +3,8 @@ export type SceneTier = Exclude<Tier, 'fallback'>;
 
 export interface TierEnv {
   readonly webgl: boolean;
+  /** WebGL runs on the CPU (SwiftShader, llvmpipe…): glass would freeze the page. */
+  readonly softwareRenderer: boolean;
   readonly width: number;
   readonly cores: number;
   readonly coarsePointer: boolean;
@@ -26,8 +28,14 @@ export const TIER_CONFIG: Readonly<Record<SceneTier, TierSettings>> = {
   light: { cap: 10, maxDpr: 1.5, glassBubbles: false },
 };
 
+const SOFTWARE_RENDERERS = /swiftshader|llvmpipe|softpipe|software|basic render driver/i;
+
+export function isSoftwareRenderer(rendererName: string): boolean {
+  return SOFTWARE_RENDERERS.test(rendererName);
+}
+
 export function selectTier(env: TierEnv): Tier {
-  if (!env.webgl) return 'fallback';
+  if (!env.webgl || env.softwareRenderer) return 'fallback';
   if (env.width < LIGHT_MAX_WIDTH || env.coarsePointer || env.cores <= LIGHT_MAX_CORES) return 'light';
   return 'full';
 }
@@ -39,14 +47,20 @@ export function downgrade(tier: Tier): Tier {
 /** Reads the facts selectTier needs from the browser. */
 export function readTierEnv(): TierEnv {
   let webgl = false;
+  let rendererName = '';
   try {
     const canvas = document.createElement('canvas');
-    webgl = Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+    webgl = gl !== null;
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    rendererName = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
   } catch {
     webgl = false;
   }
   return {
     webgl,
+    softwareRenderer: isSoftwareRenderer(rendererName),
     width: window.innerWidth,
     cores: navigator.hardwareConcurrency || LIGHT_MAX_CORES,
     coarsePointer: window.matchMedia?.('(pointer: coarse)').matches ?? false,

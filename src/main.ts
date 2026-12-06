@@ -3,7 +3,7 @@ import './styles/global.css';
 import './styles/glass.css';
 import './styles/sections.css';
 import { getContent } from './content/load';
-import { renderHeroText, renderLegend } from './hero/hero-text';
+import { mountHero } from './hero/hero';
 import { renderAgentic } from './sections/agentic';
 import { renderCaseStudy } from './sections/case-study';
 import { renderContact } from './sections/contact';
@@ -20,13 +20,11 @@ function mount(): void {
   if (!app) throw new Error('#app is missing from index.html');
   const content = getContent();
   document.body.prepend(renderNav(content));
+  const hero = el('header', { class: 'hero', attrs: { id: 'top', 'aria-labelledby': 'hero-heading' } });
   const featured = content.projects.find((p) => p.kind === 'featured');
   app.append(
     ...[
-      el('header', { class: 'hero hero-static', attrs: { id: 'top', 'aria-labelledby': 'hero-heading' } }, [
-        renderLegend(content),
-        renderHeroText(content),
-      ]),
+      hero,
       featured ? renderCaseStudy(featured, null) : null,
       renderAgentic(content.agentReplay),
       renderExperience(content.experience),
@@ -38,6 +36,7 @@ function mount(): void {
     ].filter((n): n is HTMLElement => n !== null),
   );
   attachGlass(document);
+  void mountHero(hero, content);
 }
 
 mount();
