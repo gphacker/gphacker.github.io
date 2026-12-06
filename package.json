@@ -13,6 +13,7 @@
     "e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.61.1",
     "@types/node": "^20.19.43",
     "@types/three": "^0.187.0",
     "jsdom": "^25.0.1",

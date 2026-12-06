@@ -3,6 +3,8 @@ import './styles/global.css';
 import './styles/glass.css';
 import './styles/sections.css';
 import { getContent } from './content/load';
+import { renderHeroText, renderLegend } from './hero/hero-text';
+import { renderAgentic } from './sections/agentic';
 import { renderCaseStudy } from './sections/case-study';
 import { renderContact } from './sections/contact';
 import { renderEarlier } from './sections/earlier';
@@ -10,6 +12,7 @@ import { renderEducation } from './sections/education';
 import { renderExperience } from './sections/experience';
 import { renderNav } from './sections/nav';
 import { renderSkillsList } from './sections/skills-list';
+import { el } from './ui/dom';
 import { attachGlass } from './ui/glass';
 
 function mount(): void {
@@ -20,12 +23,18 @@ function mount(): void {
   const featured = content.projects.find((p) => p.kind === 'featured');
   app.append(
     ...[
+      el('header', { class: 'hero hero-static', attrs: { id: 'top', 'aria-labelledby': 'hero-heading' } }, [
+        renderLegend(content),
+        renderHeroText(content),
+      ]),
       featured ? renderCaseStudy(featured, null) : null,
+      renderAgentic(content.agentReplay),
       renderExperience(content.experience),
       renderEarlier(content.projects),
       renderSkillsList(content.areas, content.skills),
       renderEducation(content.education),
       renderContact(content),
+      el('footer', { text: `© ${new Date().getFullYear()} ${content.profile.fullName} · built with Vite, TypeScript & Three.js · content in JSON` }),
     ].filter((n): n is HTMLElement => n !== null),
   );
   attachGlass(document);
