@@ -27,7 +27,21 @@ function profileWith(file: string): Profile {
 }
 
 describe('findPhone', () => {
-  it.each(['+91 98765 43210', '+91-9876543210', '9876543210', 'call 98765-43210 now'])('catches %s', (text) => {
+  it.each([
+    '+91 98765 43210',
+    '+91-9876543210',
+    '9876543210',
+    'call 98765-43210 now',
+    '+919876543210',
+    'tel:+919876543210',
+    '919876543210',
+    '09876543210',
+    '98765  43210',
+    '98765 - 43210',
+    '(987) 654-3210',
+    '98765.43210',
+    '+91 98765 – 43210',
+  ])('catches %s', (text) => {
     expect(findPhone(text)).not.toBeNull();
   });
 
@@ -43,6 +57,11 @@ describe('checkResumes', () => {
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('public/resumes/backend.pdf: contains a phone number');
     expect(errors[0]).not.toContain('43210');
+  });
+
+  it('flags an unspaced +91 number split across PDF text items', async () => {
+    const dir = publicDirWith({ 'backend.pdf': await makePdf('Phone: +919876543210') });
+    expect((await checkResumes(profileWith('resumes/backend.pdf'), dir))[0]).toContain('contains a phone number');
   });
 
   it('accepts a clean PDF', async () => {
