@@ -1,0 +1,16 @@
+:root {
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --bg: #05060b;
+  --ink: #e9edf5;
+  --muted: #9ea8bf;
+  --c-be: #5fd4ff;
+  --c-data: #4fe3a8;
+  --c-infra: #ffc861;
+  --c-fe: #ff8fc0;
+  --c-ai: #c79bff;
+  --c-warn: #ff7a9a;
+  --space-section: clamp(5rem, 3rem + 6vw, 9rem);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
