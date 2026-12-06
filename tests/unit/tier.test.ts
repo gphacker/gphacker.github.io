@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { MIN_FPS, TIER_CONFIG, downgrade, isSoftwareRenderer, selectTier } from '../../src/hero/tier';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MIN_FPS, TIER_CONFIG, downgrade, isSoftwareRenderer, probeFps, selectTier } from '../../src/hero/tier';
 
 const desktop = { webgl: true, softwareRenderer: false, width: 1440, cores: 8, coarsePointer: false };
 
@@ -47,5 +47,30 @@ describe('isSoftwareRenderer', () => {
   );
   it.each(['ANGLE (Intel, Mesa Intel(R) Graphics (RPL-P), OpenGL 4.6)', 'Apple M2', ''])('accepts %s', (name) => {
     expect(isSoftwareRenderer(name)).toBe(false);
+  });
+});
+
+describe('probeFps', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** Fake rAF: the first `slow` frames take 120 ms (shader compilation), the rest 16 ms. */
+  function stubFrames(slow: number): void {
+    let now = 0;
+    let frame = 0;
+    vi.stubGlobal('requestAnimationFrame', (cb: (t: number) => void) => {
+      now += frame++ < slow ? 120 : 16;
+      queueMicrotask(() => cb(now));
+      return frame;
+    });
+  }
+
+  it('ignores the warm-up frames while shaders compile', async () => {
+    stubFrames(15);
+    expect(await probeFps()).toBeGreaterThan(55);
+  });
+
+  it('reports a genuinely slow device as slow', async () => {
+    stubFrames(10_000);
+    expect(await probeFps()).toBeLessThan(MIN_FPS);
   });
 });

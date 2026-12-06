@@ -67,17 +67,23 @@ export function readTierEnv(): TierEnv {
   };
 }
 
-/** Average frames per second over the next `frames` animation frames. */
-export function probeFps(frames = 40): Promise<number> {
+/**
+ * Frames per second, from the median frame time after a warm-up. The first frames are
+ * slow on every device while glass shaders compile, so they must not decide the tier.
+ */
+export function probeFps(frames = 40, warmup = 20): Promise<number> {
   return new Promise((resolve) => {
-    let count = 0;
-    let start = 0;
+    const intervals: number[] = [];
+    let seen = 0;
+    let last = 0;
     const tick = (now: number): void => {
-      if (count === 0) start = now;
-      count += 1;
-      if (count > frames) {
-        const seconds = (now - start) / 1000;
-        resolve(seconds > 0 ? frames / seconds : 60);
+      if (seen > warmup) intervals.push(now - last);
+      last = now;
+      seen += 1;
+      if (intervals.length >= frames) {
+        const sorted = intervals.slice().sort((a, b) => a - b);
+        const median = sorted[Math.floor(sorted.length / 2)] ?? 16.7;
+        resolve(median > 0 ? 1000 / median : 60);
         return;
       }
       requestAnimationFrame(tick);

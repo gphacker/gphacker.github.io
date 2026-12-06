@@ -20,7 +20,14 @@ export type HoverHandler = (bubble: BubbleSpec | null, screen: { x: number; y: n
 const CAMERA_Z = 13;
 const NAME_Y = 1.25;
 const NAME_SIZE = 1.35;
-const NAME_MAX_WIDTH_SHARE = 0.86;
+/** The name spans this share of the frame width (as in the approved design), up to NAME_MAX_WIDTH world units. */
+const NAME_WIDTH_SHARE = 0.8;
+const NAME_MAX_WIDTH = 8.6;
+const HOVER_SCALE = 1.18;
+const PARALLAX_X = 0.9;
+const PARALLAX_Y = 0.6;
+const NAME_TURN_Y = 0.3;
+const NAME_TURN_X = 0.17;
 const KEEP_OUT_PAD = 0.25;
 const PUSH_RADIUS = 1.6;
 const PUSH_STRENGTH = 0.45;
@@ -107,11 +114,22 @@ interface Bubble {
 }
 
 function makeBubble(spec: BubbleSpec, glassBubbles: boolean, labels: HTMLElement): Bubble {
+  // Light tier: no transmission pass, so fake the coloured-marble look with a tinted clear-coated shell.
   const shellMaterial = glassBubbles
-    ? glassMaterial(0.6)
-    : new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 0.1, roughness: 0.05, transparent: true, opacity: 0.28, envMapIntensity: 1.6 });
+    ? glassMaterial(0.5)
+    : new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color(spec.color).lerp(new THREE.Color('#ffffff'), 0.45),
+        metalness: 0,
+        roughness: 0.05,
+        clearcoat: 1,
+        clearcoatRoughness: 0.04,
+        transparent: true,
+        opacity: 0.45,
+        envMapIntensity: 1.6,
+      });
   const shell = new THREE.Mesh(new THREE.SphereGeometry(spec.radius, 32, 32), shellMaterial);
-  const core = new THREE.Mesh(new THREE.SphereGeometry(spec.radius * 0.42, 20, 20), new THREE.MeshBasicMaterial({ color: spec.color }));
+  const coreShare = glassBubbles ? 0.42 : 0.7;
+  const core = new THREE.Mesh(new THREE.SphereGeometry(spec.radius * coreShare, 20, 20), new THREE.MeshBasicMaterial({ color: spec.color }));
   const group = new THREE.Group();
   group.add(shell, core);
   group.position.set(spec.x, spec.y, spec.z);
@@ -178,7 +196,7 @@ export async function createScene(canvas: HTMLCanvasElement, content: SiteConten
     camera.updateProjectionMatrix();
 
     const frameWidth = FRAME_HEIGHT * aspect;
-    const scale = Math.min(1, (frameWidth * NAME_MAX_WIDTH_SHARE) / nameWidth);
+    const scale = Math.min(frameWidth * NAME_WIDTH_SHARE, NAME_MAX_WIDTH) / nameWidth;
     name.scale.setScalar(scale);
     name.position.set(0, NAME_Y, 0);
     const nameRect: Rect = {
@@ -225,8 +243,8 @@ export async function createScene(canvas: HTMLCanvasElement, content: SiteConten
   function animate(): void {
     const t = reduced ? 0 : clock.getElapsedTime();
     if (!reduced && pointer.active) {
-      camera.position.x += (pointer.ndc.x * 0.6 - camera.position.x) * 0.05;
-      camera.position.y += (pointer.ndc.y * 0.4 - camera.position.y) * 0.05;
+      camera.position.x += (pointer.ndc.x * PARALLAX_X - camera.position.x) * 0.05;
+      camera.position.y += (pointer.ndc.y * PARALLAX_Y - camera.position.y) * 0.05;
       camera.lookAt(0, 0, 0);
       pointerWorld.set(pointer.ndc.x, pointer.ndc.y, 0.5).unproject(camera).sub(camera.position).normalize();
       pointerWorld.multiplyScalar(-camera.position.z / pointerWorld.z).add(camera.position);
@@ -246,10 +264,17 @@ export async function createScene(canvas: HTMLCanvasElement, content: SiteConten
         }
       }
       b.group.position.set(x, y, home.z);
+      const grow = !reduced && b === hovered ? HOVER_SCALE : 1;
+      b.group.scale.setScalar(b.group.scale.x + (grow - b.group.scale.x) * 0.15);
       const p = project(b.group.position);
       b.label.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
     });
-    name.rotation.y = reduced ? 0 : Math.sin(t * 0.3) * 0.08;
+    if (!reduced) {
+      const turnY = (pointer.active ? pointer.ndc.x * NAME_TURN_Y : 0) + Math.sin(t * 0.4) * 0.06;
+      const turnX = pointer.active ? -pointer.ndc.y * NAME_TURN_X : 0;
+      name.rotation.y += (turnY - name.rotation.y) * 0.08;
+      name.rotation.x += (turnX - name.rotation.x) * 0.08;
+    }
     updateHover();
     renderer.render(scene, camera);
   }
