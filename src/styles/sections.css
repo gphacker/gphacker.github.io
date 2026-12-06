@@ -98,8 +98,8 @@ section.block { padding: var(--space-section) 6vw 0; max-width: 1320px; margin: 
 /* ── SKILLS ── */
 .skill-groups { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 28px; }
 .skill-groups .glass { padding: 18px; border-radius: 18px; }
-.skill-groups h4 { font-size: 13px; display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
-.skill-groups h4 i { width: 10px; height: 10px; border-radius: 50%; }
+.skill-groups h3 { font-size: 13px; display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+.skill-groups h3 i { width: 10px; height: 10px; border-radius: 50%; }
 .skill-groups ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .skill-groups li { font-size: 12px; padding: 4px 9px; border-radius: 8px; background: rgba(255,255,255,.06); }
 
@@ -134,3 +134,6 @@ footer { text-align: center; font-family: var(--font-mono); font-size: 11px; col
 
 .sr-only-focusable:focus { position: static; width: auto; height: auto; clip: auto; }
 .h2.h2-sm { font-size: clamp(1.6rem, 1rem + 2vw, 2.4rem); }
+.edu .grade { color: var(--ink); font-weight: 600; margin-top: 4px; }
+.edu .leadership { margin-top: 14px; }
+.badges { padding: 0; }
