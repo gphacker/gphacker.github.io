@@ -27,3 +27,26 @@ test('resizing keeps the page error-free', async ({ page }) => {
   await page.waitForTimeout(400);
   expect(errors).toEqual([]);
 });
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+  test('tap tooltip stays on screen and closes outside', async ({ page }) => {
+    await page.goto('/');
+    const tile = page.locator('.srow').filter({ hasText: 'Cloud & DevOps' }).locator('.ico').last();
+    await tile.scrollIntoViewIfNeeded();
+    await tile.tap();
+    await expect(tile).toHaveClass(/open/);
+    const box = (await tile.locator('.proof').boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(375);
+    await page.locator('#skills-h').tap();
+    await expect(page.locator('.ico.open')).toHaveCount(0);
+  });
+});
+
+test('keyboard focus shows the proof', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.ico').first().focus();
+  await expect(page.locator('.ico').first().locator('.proof')).toBeVisible();
+});
