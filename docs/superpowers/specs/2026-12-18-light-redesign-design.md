@@ -197,17 +197,25 @@ The technology list ("RAG · LLMs · MCP · Java …") is **not** in the hero an
   - A seat-grid visual: 98 small cells with a regular sprinkling filled, drawn with CSS, decorative.
   - **Title:** "ParikshaHub: an exam platform that never double-charges".
   - **Text:** "6 event-driven services seat 9 lakh applicants across 450 centres in about 27 minutes with no overfill, and a fault-injection runner proves it."
-  - **Links:** "Code on GitHub ↗" → `https://github.com/gphacker/parikshahub`, "Walkthrough ↗" → `https://drive.google.com/file/d/1025j7Sj31CyUh1M2mobaL9nMA2u3jRhg/view`.
-- **Tile 3: college ML (tagged "ML · College").**
-  - **Title:** "Inappropriate-language detection & crop-yield prediction".
-  - **Text:** "Where I started: NLP classification with Keras, and regression models compared on real farm data."
-  - **Link:** "Code on GitHub ↗" → `https://github.com/gphacker/AI-Based-Indentification-of-Inappropriate-Language`. Crop-yield has no public link and gets none.
+  - **Links:** "Code on GitHub ↗" → `https://github.com/gphacker/parikshahub`, "Walkthrough ↗" → `https://drive.google.com/file/d/1025j7Sj31CyUh1M2mobaL9nMA2u3jRhg/view`, "Design write-up ↗" → `https://github.com/gphacker/parikshahub/blob/main/docs/solution.md` (kept from today's site).
+- **All of today's projects stay** (owner, 2026-12-18: "dont miss, add all the project"). The two college projects are **separate tiles**, not the mockup's merged one. Their text comes from today's `content/projects.json`.
+- **Tile 3: AI-based identification of inappropriate language (tagged "ML · College").**
+  - **Visual:** three label chips, "hate speech", "inappropriate" and "appropriate", drawn with CSS, decorative.
+  - **Text:** "Classifies user comments as hate speech, inappropriate or appropriate, with iterative testing to tune the model."
+  - **Meta:** "ML · NLP · 5 months" · Keras, scikit-learn, Pandas.
+  - **Link:** "Code on GitHub ↗" → `https://github.com/gphacker/AI-Based-Indentification-of-Inappropriate-Language`.
+- **Tile 4: Crop yield prediction (tagged "ML · College").**
+  - **Visual:** the mockup's small regression plot (dots and a trend line), decorative.
+  - **Text:** "Compared KNN, logistic regression, decision trees and random forest, and refined the inputs with stakeholders."
+  - **Meta:** "ML · Regression · 2 months" · scikit-learn, Python.
+  - **No link:** it has no public repo.
+- **Layout:** the lead tile spans the full width; tiles 2–4 sit in a grid below it (3 across on wide screens, 2 on tablets, 1 on phones).
 - **Filter behaviour** (the mockup does not wire this up; see §8): a tile shows when its categories include the selected filter.
   - Featured = local-doc-rag and ParikshaHub
-  - All = all three
+  - All = all four
   - Gen AI = local-doc-rag
   - Backend = ParikshaHub
-  - ML = college tile
+  - ML = both college tiles
   - The pills are a real button group (`aria-pressed`) and hidden tiles are removed from the accessibility tree.
   - If the filter code fails to start or throws, all tiles stay visible. Tiles render unfiltered first, and the filter is added on top. This does **not** mean the page must work without JavaScript; see §7.1.
 
@@ -230,10 +238,14 @@ The owner confirmed that SPL = School Pupil Leader and that the Intermediate 9.8
 ### 5.7 Certifications
 
 - **Heading:** "Learning on the record".
-- **Three cards** with a small coloured badge:
+- **All six certifications from today's site** (owner, 2026-12-18), each a card with a small coloured badge, in this order:
   - AWS Academy Graduate, Amazon Web Services (see §8 for its link)
-  - DSA using Python · Silver, NPTEL
+  - DSA using Python, Silver Medal, NPTEL
   - Java Full Stack, Wipro TalentNext
+  - 4-star Problem Solving & Python, HackerRank
+  - Database Management Systems, NPTEL
+  - Data Science for Engineers, NPTEL
+- **Layout:** 3 across on wide screens (two even rows), 2 on tablets, 1 on phones.
 
 ### 5.8 Contact (band) and footer
 
@@ -312,7 +324,7 @@ All visible text comes from `content/*.json`, validated by zod at build time, as
   - optional stats
   - optional note
   - links
-  - a `visual` kind (`citation-preview`, `seat-grid`, `icon`). The citation preview's Q/A/source text lives in the JSON.
+  - a `visual` kind (`citation-preview`, `seat-grid`, `regression-plot`, `label-chips`). The citation preview's Q/A/source text lives in the JSON.
   - The old `stories`, `thinking` and `blueprint` fields go away with their sections.
 - **`journey.json`** (new, replaces `experience.json` and the degree part of `education.json`): entries with badge, period, title, org, optional place, detail, in display order.
 - **`certifications.json`** (new, or kept inside a slimmed `education.json`, builder's call): name, issuer, badge colour and label, optional https verify URL.

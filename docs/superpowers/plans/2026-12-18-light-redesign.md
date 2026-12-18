@@ -48,9 +48,9 @@
 content/
   profile.json         (rewritten)  name, title, builds, portrait, about, email, links, resumes
   skills.json          (rewritten)  groups + skills {name, group, logo, proof}
-  projects.json        (rewritten)  3 projects with categories, visual, links
+  projects.json        (rewritten)  4 projects with categories, visual, links
   journey.json         (new)        timeline entries
-  certifications.json  (new)        3 certificates
+  certifications.json  (new)        6 certificates
   sections.json        (new)        section eyebrows, headings, leads, filter labels, nav brand, hero hint
   experience.json, education.json, agent-replay.json   (deleted)
 public/
@@ -143,8 +143,8 @@ tests/e2e/   smoke.spec.ts, polish.spec.ts (updated), layout.spec.ts, interactio
     - image `file` matches `^images/[a-z0-9-]+\.webp$`
   - `SkillGroup {id, label, blurb}`; `Skill {name, group, logo, proof}`, with `logo` matching `^[a-z0-9-]+$` (file `public/logos/<logo>.svg`)
   - `Project`:
-    - `{id, title, summary, categories: ProjectCategory[] (min 1), featured: boolean, tags: string[], stats?: {value,label}[], note?: string, visual: Visual, links: {label,url}[]}`
-    - `Visual = {kind:'citation-preview', doc, question, answer, cite, source} | {kind:'seat-grid'} | {kind:'regression-plot'}`
+    - `{id, title, summary, categories: ProjectCategory[] (min 1), featured: boolean, tags: string[], meta?: string, stack?: string[], stats?: {value,label}[], note?: string, visual: Visual, links: {label,url}[]}` (`links` may be empty)
+    - `Visual = {kind:'citation-preview', doc, question, answer, cite, source} | {kind:'seat-grid'} | {kind:'regression-plot'} | {kind:'label-chips', labels: string[]}`
   - `JourneyEntry {badge (1–3 chars), period, title, org, place?, detail}`
   - `Certification {name, issuer, badge {label, color: hex}, verifyUrl?: https}`
   - `Sections`:
@@ -172,11 +172,11 @@ tests/e2e/   smoke.spec.ts, polish.spec.ts (updated), layout.spec.ts, interactio
   - `readContentDir` test: the six new file names.
   - `content.test.ts` (real content):
     - errors and warnings are empty
-    - `content.projects.map(p => p.id)` equals `['local-doc-rag','parikshahub','college-ml']`
+    - `content.projects.map(p => p.id)` equals `['local-doc-rag','parikshahub','inappropriate-language','crop-yield']`
     - `content.projects[0].featured === true` and `content.projects[1].featured === true`
     - `content.skills` has 29 entries and the 5 groups in spec order
     - `content.journey` has 5 entries with badges `['AI','QT','RE','JB','AK']`
-    - `content.certifications` has 3 entries
+    - `content.certifications.map(c => c.name)` equals the six names of spec §5.7, in order
     - résumé files equal `['resumes/backend-genai.pdf']`
     - `profile.builds` equals the 4 spec phrases
   - `assets.test.ts`:
@@ -373,24 +373,26 @@ tests/e2e/   smoke.spec.ts, polish.spec.ts (updated), layout.spec.ts, interactio
     - `citation-preview`: the doc header, question, answer with `<sup>` cite, and source line (mono)
     - `seat-grid`: 98 `i` cells, with every index `i % 9 === 4` filled
     - `regression-plot`: an SVG built with `createElementNS`, 7 green dots and a trend line as in the mockup
+    - `label-chips`: one chip per label
   - All tiles are rendered visible before any filter runs.
   - `applyFilter(root: HTMLElement, projects: readonly Project[], filter: FilterId): void`. It sets `hidden` on non-matching tiles and `aria-pressed="true"` only on the chosen pill.
   - `attachFilters(root, projects, initial: FilterId = 'featured'): void`.
 - [ ] **Step 1: Write the failing tests.**
   - `filter.test.ts`:
     - `featured shows local-doc-rag and parikshahub`
-    - `all shows three`
-    - `genai, backend and ml show one each` (ids `local-doc-rag`, `parikshahub`, `college-ml`)
+    - `all shows four`
+    - `genai and backend show one each, ml shows both college projects` (ids `local-doc-rag`; `parikshahub`; `inappropriate-language`, `crop-yield`)
     - `only the active pill is pressed and hidden tiles are hidden` (jsdom, after `applyFilter(…, 'ml')` then `'all'`)
   - `sections-projects.test.ts`:
     - `lead tile shows the cited answer and both repo links`: links equal `https://github.com/gphacker/local-doc-rag` and `…#how-it-works`, all with `rel=noopener noreferrer`
-    - `tiles render unfiltered when filters are never attached`: 3 visible
-    - `the college tile has one GitHub link and no crop-yield link`
-  - `interactions.spec.ts`: `filters show the right tiles`. Click "ML" → exactly 1 visible `article.tile`; click "All" → 3.
+    - `tiles render unfiltered when filters are never attached`: 4 visible
+    - `ParikshaHub keeps its code, walkthrough and design write-up links`
+    - `crop-yield renders without any link`
+  - `interactions.spec.ts`: `filters show the right tiles`. Click "ML" → exactly 2 visible `article.tile`; click "All" → 4.
 - [ ] **Step 2: Run** `npx vitest run tests/unit/filter.test.ts tests/unit/sections-projects.test.ts`. Expected: FAIL.
 - [ ] **Step 3: Implement.**
   - The lead tile spans the full grid width: 2 columns, preview left and text right, stacking at `max-width: 860px`.
-  - The other tiles share a 2-column grid, which becomes 1 column on phones.
+  - The other three tiles share a grid: 3 columns from 1024px, 2 on tablets, 1 on phones.
   - The filter pill bar scrolls horizontally if needed on phones and never overflows the page.
   - `main.ts` calls `attachFilters` inside `try/catch`. On error it logs `console.warn` and leaves all tiles visible.
 - [ ] **Step 4: Run** `npm test && npm run build && npx playwright test`. Expected: all e2e PASS, including the Task 3 deep-link test.
@@ -410,7 +412,8 @@ tests/e2e/   smoke.spec.ts, polish.spec.ts (updated), layout.spec.ts, interactio
   - `renderFooter(content): HTMLElement` (`© <year> Venkata Naveen Kumar Gollapalli`)
 - [ ] **Step 1: Write the failing tests.**
   - `journey lists five entries newest first with places on their own line`: periods equal the spec's five; `small.place` text for JB and AK equals `Gurazala, Guntur, Andhra Pradesh`; the AK detail contains `School Pupil Leader (SPL)`
-  - `certifications show three cards and no link without a verify URL`
+  - `certifications show all six cards in order and no link without a verify URL`
+  - (Task 10 layout) certification cards: 3 per row at 1440, 2 at 768, 1 at 375
   - `contact links: mailto, LinkedIn, GitHub, résumé`: hrefs equal `mailto:naveengollapalli100@gmail.com`, `https://linkedin.com/in/naveengp`, `https://github.com/gphacker`, `/resumes/backend-genai.pdf`
   - `inline styles only carry custom properties`: render every section into one root; every `[style]` attribute holds only `--` custom properties
   - `the rendered page text has no phone number`: `findPhone(document.body.textContent) === null` after mounting all sections
@@ -443,7 +446,7 @@ tests/e2e/   smoke.spec.ts, polish.spec.ts (updated), layout.spec.ts, interactio
 
 ## Rulings against the spec, decided while planning
 
-- **Spec §7 visual kind `icon` → `regression-plot`.** The mockup's ML tile is a small regression plot, not a logo.
+- **Spec §7 visual kind `icon` → `regression-plot` (crop-yield) and `label-chips` (inappropriate language).** The mockup's ML tile is a small plot, not a logo; the owner later asked for every project, so the college tile is split in two.
 - **Section headings, filter labels, nav brand and hero hint live in a new `content/sections.json`.** Spec §11 left this placement open; the spec requires all visible text to come from content JSON.
 - **Certifications get their own `content/certifications.json`** (spec §11, builder's call).
 - **`about3.webp` is published as `public/images/about.webp`**, the same photo under a plainer name.
