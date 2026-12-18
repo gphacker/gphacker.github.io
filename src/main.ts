@@ -9,7 +9,9 @@ import './styles/sections.css';
 import { getContent } from './content/load';
 import { mountSpace } from './hero/space';
 import { renderAbout } from './sections/about';
+import { attachFilters } from './sections/filter';
 import { renderHero } from './sections/hero';
+import { renderProjects } from './sections/projects';
 import { attachSkillColumns, renderSkills } from './sections/skills';
 import { attachTooltips } from './sections/tooltip';
 import { attachNavState, renderNav } from './sections/nav';
@@ -24,9 +26,16 @@ function mount(): void {
   const nav = renderNav(content);
   document.body.prepend(nav);
   const skills = renderSkills(content);
-  app.append(hero, renderAbout(content), skills);
+  const projects = renderProjects(content);
+  app.append(hero, renderAbout(content), skills, projects);
   attachSkillColumns(skills);
   attachTooltips(skills);
+  try {
+    attachFilters(projects, content.projects);
+  } catch (error: unknown) {
+    // Tiles were rendered visible; without filters every project still shows.
+    console.warn('Project filters are unavailable', error);
+  }
   attachNavState(nav, hero);
   const reduced = prefersReducedMotion();
   const canvas = hero.querySelector<HTMLCanvasElement>('#space');

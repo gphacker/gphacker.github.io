@@ -50,3 +50,16 @@ test('keyboard focus shows the proof', async ({ page }) => {
   await page.locator('.ico').first().focus();
   await expect(page.locator('.ico').first().locator('.proof')).toBeVisible();
 });
+
+test('filters show the right tiles', async ({ page }) => {
+  await page.goto('/');
+  const visible = page.locator('article.tile:visible');
+  await expect(visible).toHaveCount(2);
+  await page.getByRole('button', { name: 'ML', exact: true }).click();
+  await expect(visible).toHaveCount(2);
+  await expect(page.locator('article.tile[data-id="crop-yield"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Gen AI' }).click();
+  await expect(visible).toHaveCount(1);
+  await page.getByRole('button', { name: 'All' }).click();
+  await expect(visible).toHaveCount(4);
+});

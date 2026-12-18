@@ -1,14 +1,25 @@
 const EDGE_PX = 8;
 
-/** Keeps an open proof bubble inside the viewport by shifting it sideways. */
+/** How far to slide a bubble of `width` centred at `centre` so it stays `EDGE_PX` inside the viewport. */
+export function proofShift(centre: number, width: number, viewport: number): number {
+  const left = centre - width / 2;
+  const right = centre + width / 2;
+  if (left < EDGE_PX) return Math.round(EDGE_PX - left);
+  if (right > viewport - EDGE_PX) return Math.round(viewport - EDGE_PX - right);
+  return 0;
+}
+
+/**
+ * Sets the bubble's shift before it shows, from the tile's centre and the bubble's set width, so an
+ * unshifted bubble never widens the page (a phone would zoom out to fit it).
+ */
 function keepOnScreen(tile: HTMLElement): void {
   const proof = tile.querySelector<HTMLElement>('.proof');
   if (!proof) return;
-  proof.style.setProperty('--shift', '0px');
-  const box = proof.getBoundingClientRect();
-  const right = window.innerWidth - EDGE_PX;
-  const shift = box.left < EDGE_PX ? EDGE_PX - box.left : box.right > right ? right - box.right : 0;
-  proof.style.setProperty('--shift', `${Math.round(shift)}px`);
+  const box = tile.getBoundingClientRect();
+  const width = parseFloat(getComputedStyle(proof).width) || 0;
+  const shift = proofShift(box.left + box.width / 2, width, document.documentElement.clientWidth);
+  proof.style.setProperty('--shift', `${shift}px`);
 }
 
 /**
@@ -19,8 +30,8 @@ export function attachTooltips(root: HTMLElement): () => void {
   const tiles = (): HTMLElement[] => [...root.querySelectorAll<HTMLElement>('.ico')];
   const close = (): void => tiles().forEach((t) => t.classList.remove('open'));
   const open = (tile: HTMLElement): void => {
-    tiles().forEach((t) => t.classList.toggle('open', t === tile));
     keepOnScreen(tile);
+    tiles().forEach((t) => t.classList.toggle('open', t === tile));
   };
 
   // A mouse or touch press focuses the tile before its click; only keyboard focus opens on focus,

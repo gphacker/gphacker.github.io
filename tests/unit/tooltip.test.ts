@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getContent } from '../../src/content/load';
 import { renderSkills } from '../../src/sections/skills';
-import { attachTooltips } from '../../src/sections/tooltip';
+import { attachTooltips, proofShift } from '../../src/sections/tooltip';
 
 describe('attachTooltips', () => {
   let root: HTMLElement;
@@ -42,5 +42,18 @@ describe('attachTooltips', () => {
   it('focus opens the tile', () => {
     tiles[3]!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     expect(open()).toEqual(['Llama 3.2']);
+  });
+});
+
+describe('proofShift', () => {
+  it('pulls a bubble at the right edge back inside the margin', () => {
+    // centre 340, width 180 → 250..430; right limit 375 - 8 = 367 → shift -63
+    expect(proofShift(340, 180, 375)).toBe(-63);
+  });
+  it('pushes a bubble at the left edge back inside the margin', () => {
+    expect(proofShift(40, 180, 375)).toBe(58);
+  });
+  it('leaves a bubble that fits alone', () => {
+    expect(proofShift(187, 180, 375)).toBe(0);
   });
 });
