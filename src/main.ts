@@ -8,6 +8,7 @@ import './styles/base.css';
 import './styles/sections.css';
 import { getContent } from './content/load';
 import { mountSpace } from './hero/space';
+import { renderAbout } from './sections/about';
 import { renderHero } from './sections/hero';
 import { attachNavState, renderNav } from './sections/nav';
 import { startTyping } from './sections/typing';
@@ -20,7 +21,7 @@ function mount(): void {
   const hero = renderHero(content);
   const nav = renderNav(content);
   document.body.prepend(nav);
-  app.append(hero);
+  app.append(hero, renderAbout(content));
   attachNavState(nav, hero);
   const reduced = prefersReducedMotion();
   const canvas = hero.querySelector<HTMLCanvasElement>('#space');
