@@ -7,18 +7,22 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/sections.css';
 import { getContent } from './content/load';
+import { renderHero } from './sections/hero';
 import { attachNavState, renderNav } from './sections/nav';
-import { el } from './ui/dom';
+import { startTyping } from './sections/typing';
+import { prefersReducedMotion } from './ui/motion';
 
 function mount(): void {
   const app = document.getElementById('app');
   if (!app) throw new Error('#app is missing from index.html');
   const content = getContent();
-  const hero = el('header', { attrs: { id: 'top' } }, [el('h1', { text: content.profile.fullName })]);
+  const hero = renderHero(content);
   const nav = renderNav(content);
   document.body.prepend(nav);
   app.append(hero);
   attachNavState(nav, hero);
+  const typed = hero.querySelector<HTMLElement>('#typed');
+  if (typed) startTyping(typed, content.profile.builds, prefersReducedMotion());
 }
 
 mount();
