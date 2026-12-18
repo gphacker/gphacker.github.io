@@ -1,0 +1,57 @@
+{
+  "nav": {
+    "brand": "Naveen.Gollapalli"
+  },
+  "hero": {
+    "hello": "Hi, I'm",
+    "hint": "move your cursor: it's a query vector, the lines go to its top-5 neighbours"
+  },
+  "about": {
+    "eyebrow": "About me"
+  },
+  "skills": {
+    "eyebrow": "Skills",
+    "heading": "What I build with",
+    "lead": "Hover or tap any skill to see where I used it."
+  },
+  "projects": {
+    "eyebrow": "Projects",
+    "heading": "Things I built end to end",
+    "lead": "Each one with its code, its numbers and the hard part.",
+    "filters": [
+      {
+        "id": "featured",
+        "label": "Featured"
+      },
+      {
+        "id": "all",
+        "label": "All"
+      },
+      {
+        "id": "genai",
+        "label": "Gen AI"
+      },
+      {
+        "id": "backend",
+        "label": "Backend"
+      },
+      {
+        "id": "ml",
+        "label": "ML"
+      }
+    ]
+  },
+  "journey": {
+    "eyebrow": "Journey",
+    "heading": "Experience & education"
+  },
+  "certifications": {
+    "eyebrow": "Certifications",
+    "heading": "Learning on the record"
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "heading": "Let's build something that cites its sources.",
+    "lead": "Open to Gen AI and backend engineering roles. Email is the fastest way to reach me."
+  }
+}

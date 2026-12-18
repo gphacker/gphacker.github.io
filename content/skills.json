@@ -1,290 +1,205 @@
 {
-  "areas": [
+  "groups": [
     {
-      "id": "backend",
-      "label": "Backend",
-      "color": "#5fd4ff"
+      "id": "genai",
+      "label": "Gen AI & LLMs",
+      "blurb": "Retrieval, grounding and local models"
+    },
+    {
+      "id": "agentic",
+      "label": "Agentic AI",
+      "blurb": "How I build: spec-first, with agents"
+    },
+    {
+      "id": "languages",
+      "label": "Languages & frameworks",
+      "blurb": "Python for AI, Java for production systems"
     },
     {
       "id": "data",
       "label": "Data & messaging",
-      "color": "#4fe3a8"
+      "blurb": "Events, storage and caching"
     },
     {
-      "id": "infra",
-      "label": "Cloud & infra",
-      "color": "#ffc861"
-    },
-    {
-      "id": "frontend",
-      "label": "Frontend",
-      "color": "#ff8fc0"
-    },
-    {
-      "id": "agentic",
-      "label": "Agentic AI & ML",
-      "color": "#c79bff"
+      "id": "cloud",
+      "label": "Cloud & DevOps",
+      "blurb": "Ship it, scale it, watch it run"
     }
   ],
   "skills": [
     {
-      "name": "Java",
-      "area": "backend",
-      "level": 5,
-      "bubble": true,
-      "proof": "2.5 years shipping production microservices"
+      "name": "RAG",
+      "group": "genai",
+      "logo": "rag",
+      "proof": "local-doc-rag: page-cited answers over long PDFs, 88% hit@5"
     },
     {
-      "name": "Spring Boot",
-      "area": "backend",
-      "level": 5,
-      "bubble": true,
-      "proof": "Every backend service I have built"
+      "name": "LangChain",
+      "group": "genai",
+      "logo": "langchain",
+      "proof": "Rebuilt the RAG pipeline as an LCEL chain with langchain-chroma"
     },
     {
-      "name": "Spring MVC",
-      "area": "backend",
-      "level": 3,
-      "bubble": false
+      "name": "Ollama",
+      "group": "genai",
+      "logo": "ollama",
+      "proof": "Runs Llama 3.2 and nomic-embed-text fully on my machine"
     },
     {
-      "name": "Spring Cloud Gateway",
-      "area": "backend",
-      "level": 3,
-      "bubble": false
+      "name": "Llama 3.2",
+      "group": "genai",
+      "logo": "llama",
+      "proof": "llama3.2:3b writes every cited answer, on a laptop CPU"
     },
     {
-      "name": "Spring Data JPA",
-      "area": "backend",
-      "level": 3,
-      "bubble": false
+      "name": "Embeddings",
+      "group": "genai",
+      "logo": "embeddings",
+      "proof": "nomic-embed-text over page-bounded, section-labelled chunks"
     },
     {
-      "name": "Hibernate",
-      "area": "backend",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "Microservices",
-      "area": "backend",
-      "level": 4,
-      "bubble": true,
-      "proof": "Split a monolith into domain services"
-    },
-    {
-      "name": "REST",
-      "area": "backend",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "SOAP",
-      "area": "backend",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "OpenAPI",
-      "area": "backend",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "Saga",
-      "area": "backend",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "Outbox",
-      "area": "backend",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "Kafka",
-      "area": "data",
-      "level": 5,
-      "bubble": true,
-      "proof": "Event pipeline sustaining 10K TPS"
-    },
-    {
-      "name": "Kafka Connect",
-      "area": "data",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "Debezium CDC",
-      "area": "data",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "Apicurio",
-      "area": "data",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "MongoDB",
-      "area": "data",
-      "level": 4,
-      "bubble": true,
-      "proof": "Change data capture with Debezium"
-    },
-    {
-      "name": "PostgreSQL",
-      "area": "data",
-      "level": 3,
-      "bubble": true,
-      "proof": "ParikshaHub: one schema per service"
-    },
-    {
-      "name": "MySQL",
-      "area": "data",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "Redis",
-      "area": "data",
-      "level": 3,
-      "bubble": true,
-      "proof": "Atomic claims that stop double charges"
-    },
-    {
-      "name": "Docker",
-      "area": "infra",
-      "level": 3,
-      "bubble": true,
-      "proof": "ParikshaHub runs with one command"
-    },
-    {
-      "name": "Kubernetes",
-      "area": "infra",
-      "level": 4,
-      "bubble": true,
-      "proof": "Autoscaling consumers on Kafka lag (KEDA)"
-    },
-    {
-      "name": "KEDA",
-      "area": "infra",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "AWS",
-      "area": "infra",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "Jenkins",
-      "area": "infra",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "Maven",
-      "area": "infra",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "Prometheus",
-      "area": "infra",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "Grafana",
-      "area": "infra",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "Keycloak",
-      "area": "infra",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "OpenFGA",
-      "area": "infra",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "TypeScript",
-      "area": "frontend",
-      "level": 3,
-      "bubble": true,
-      "proof": "ParikshaHub services and web UI"
-    },
-    {
-      "name": "Angular",
-      "area": "frontend",
-      "level": 2,
-      "bubble": true,
-      "proof": "Operations console screens"
-    },
-    {
-      "name": "RxJS",
-      "area": "frontend",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "HTML",
-      "area": "frontend",
-      "level": 3,
-      "bubble": false
-    },
-    {
-      "name": "CSS",
-      "area": "frontend",
-      "level": 3,
-      "bubble": false
+      "name": "ChromaDB",
+      "group": "genai",
+      "logo": "chromadb",
+      "proof": "Cosine vector search with a refusal threshold"
     },
     {
       "name": "Claude Code",
-      "area": "agentic",
-      "level": 5,
-      "bubble": true,
-      "proof": "Custom skills and sub-agents for spec-driven dev"
+      "group": "agentic",
+      "logo": "claude-code",
+      "proof": "Custom sub-agents, skills and plugins for spec-driven delivery"
     },
     {
       "name": "MCP servers",
-      "area": "agentic",
-      "level": 4,
-      "bubble": true,
-      "proof": "Repo-scoped tool servers for my agents"
+      "group": "agentic",
+      "logo": "mcp",
+      "proof": "Codebase-scoped MCP servers my agents use as tools"
     },
     {
-      "name": "Sub-agents",
-      "area": "agentic",
-      "level": 3,
-      "bubble": false
+      "name": "GitHub Copilot",
+      "group": "agentic",
+      "logo": "github-copilot",
+      "proof": "Everyday pair-programming in the editor"
     },
     {
-      "name": "Spec-driven dev",
-      "area": "agentic",
-      "level": 3,
-      "bubble": false
+      "name": "Python",
+      "group": "languages",
+      "logo": "python",
+      "proof": "local-doc-rag end to end, 70 pytest tests"
     },
     {
-      "name": "Keras",
-      "area": "agentic",
-      "level": 3,
-      "bubble": false
+      "name": "FastAPI",
+      "group": "languages",
+      "logo": "fastapi",
+      "proof": "The Dockerized API in front of the RAG engines"
     },
     {
-      "name": "scikit-learn",
-      "area": "agentic",
-      "level": 3,
-      "bubble": false
+      "name": "Pydantic",
+      "group": "languages",
+      "logo": "pydantic",
+      "proof": "Typed request and response models for the RAG API"
+    },
+    {
+      "name": "Java",
+      "group": "languages",
+      "logo": "java",
+      "proof": "2.5 years of production services, Java 8 to 21"
+    },
+    {
+      "name": "Spring Boot",
+      "group": "languages",
+      "logo": "spring-boot",
+      "proof": "Microservices for US tolling and a FASTag payments platform"
+    },
+    {
+      "name": "TypeScript",
+      "group": "languages",
+      "logo": "typescript",
+      "proof": "ParikshaHub: 6 services and 4 worker types"
+    },
+    {
+      "name": "gRPC",
+      "group": "languages",
+      "logo": "grpc",
+      "proof": "Reservation saga legs in the FASTag issuance flow"
+    },
+    {
+      "name": "pytest",
+      "group": "languages",
+      "logo": "pytest",
+      "proof": "Unit and integration tests for both RAG engines"
+    },
+    {
+      "name": "Kafka",
+      "group": "data",
+      "logo": "kafka",
+      "proof": "Ingestion pipeline load-tested at 10K TPS, with dead-letter topics"
+    },
+    {
+      "name": "PostgreSQL",
+      "group": "data",
+      "logo": "postgresql",
+      "proof": "ParikshaHub: outbox and inbox tables, seat allocation"
+    },
+    {
+      "name": "MongoDB",
+      "group": "data",
+      "logo": "mongodb",
+      "proof": "Change-stream CDC with Debezium feeding reports"
+    },
+    {
+      "name": "Redis",
+      "group": "data",
+      "logo": "redis",
+      "proof": "Atomic claims that stop duplicate charges across pods"
+    },
+    {
+      "name": "AWS",
+      "group": "cloud",
+      "logo": "aws",
+      "proof": "S3, Lambda, RDS, EC2 and API Gateway in production"
+    },
+    {
+      "name": "Docker",
+      "group": "cloud",
+      "logo": "docker",
+      "proof": "Every service and the RAG app ship as containers"
+    },
+    {
+      "name": "Kubernetes",
+      "group": "cloud",
+      "logo": "kubernetes",
+      "proof": "KEDA autoscaling on Kafka lag"
+    },
+    {
+      "name": "Argo CD",
+      "group": "cloud",
+      "logo": "argo-cd",
+      "proof": "GitOps deploys to Kubernetes"
+    },
+    {
+      "name": "Jenkins",
+      "group": "cloud",
+      "logo": "jenkins",
+      "proof": "CI/CD pipelines"
+    },
+    {
+      "name": "Prometheus",
+      "group": "cloud",
+      "logo": "prometheus",
+      "proof": "Service metrics and alerts"
+    },
+    {
+      "name": "Grafana",
+      "group": "cloud",
+      "logo": "grafana",
+      "proof": "Dashboards with correlation-ID tracing"
+    },
+    {
+      "name": "Keycloak",
+      "group": "cloud",
+      "logo": "keycloak",
+      "proof": "API security behind Spring Cloud Gateway"
     }
   ]
 }

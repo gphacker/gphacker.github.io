@@ -1,11 +1,13 @@
 {
-  "firstName": "NAVEEN",
   "fullName": "Venkata Naveen Kumar Gollapalli",
   "surname": "Gollapalli",
-  "eyebrow": "Software engineer · backend · agentic",
-  "oneLiner": "I design systems that stay correct when things go wrong, and I build the AI agents that help me build them.",
-  "availability": "Available from 25 Dec 2026",
-  "location": "Hyderabad, India",
+  "title": "Backend & Gen AI Engineer",
+  "builds": [
+    "RAG systems that cite their sources.",
+    "Kafka pipelines at 10K TPS.",
+    "MCP servers my agents use.",
+    "refunds that apply exactly once."
+  ],
   "email": "naveengollapalli100@gmail.com",
   "links": {
     "github": "https://github.com/gphacker",
@@ -19,12 +21,34 @@
       "showsPhone": true
     }
   ],
-  "theme": {
-    "lights": [
-      "#6d4dff",
-      "#00a3c8",
-      "#ff5fa2",
-      "#ffb84d"
-    ]
+  "portrait": {
+    "file": "images/portrait.webp",
+    "alt": "Portrait of Naveen Gollapalli"
+  },
+  "about": {
+    "heading": "I build backends that stay correct, and Gen AI that cites its sources.",
+    "paragraphs": [
+      "I'm a Backend & Gen AI engineer based in Hyderabad, the city in the photo. For 2.5 years I've built Java and Spring Boot services for tolling and payments: Kafka pipelines, sagas that apply a refund exactly once, and systems that survive crashes and retries.",
+      "Now I build Gen AI the same way: a fully local RAG assistant that answers with page citations and says \"not found\" instead of guessing, measured on a 30-question evaluation set. I work spec-first with Claude Code, its sub-agents and MCP servers."
+    ],
+    "facts": [
+      {
+        "value": "2.5 yrs",
+        "label": "production backend"
+      },
+      {
+        "value": "88%",
+        "label": "hit@5 on my RAG eval"
+      },
+      {
+        "value": "10K TPS",
+        "label": "Kafka pipeline, load-tested"
+      }
+    ],
+    "photo": {
+      "file": "images/about.webp",
+      "alt": "Naveen at the Charminar, Hyderabad",
+      "caption": "Charminar, Hyderabad: home base"
+    }
   }
 }

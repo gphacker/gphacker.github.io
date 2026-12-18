@@ -1,20 +1,18 @@
 import type { Plugin } from 'vite';
+import { checkAssets } from './check-assets';
 import { readContentDir } from './read-dir';
-import { validateContent } from './validate';
+import { CONTENT_FILES, validateContent } from './validate';
 
-/** Fails the Vite build on content errors; reports warnings without failing. */
-export function contentValidationPlugin(dir = 'content'): Plugin {
+/** Fails the Vite build on content errors or missing logos and photos; reports warnings without failing. */
+export function contentValidationPlugin(dir = 'content', publicDir = 'public'): Plugin {
   return {
     name: 'portfolio-content-validation',
     buildStart() {
-      for (const file of ['profile.json', 'skills.json', 'projects.json', 'experience.json', 'education.json', 'agent-replay.json']) {
-        this.addWatchFile(`${dir}/${file}`);
-      }
-      const { errors, warnings } = validateContent(readContentDir(dir));
+      for (const file of CONTENT_FILES) this.addWatchFile(`${dir}/${file}`);
+      const { content, errors, warnings } = validateContent(readContentDir(dir));
       warnings.forEach((w) => this.warn(w));
-      if (errors.length > 0) {
-        this.error(`Content is invalid:\n  ${errors.join('\n  ')}`);
-      }
+      const all = content ? [...errors, ...checkAssets(content, publicDir)] : errors;
+      if (all.length > 0) this.error(`Content is invalid:\n  ${all.join('\n  ')}`);
     },
   };
 }

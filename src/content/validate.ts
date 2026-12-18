@@ -6,14 +6,12 @@ export const CONTENT_FILES = [
   'profile.json',
   'skills.json',
   'projects.json',
-  'experience.json',
-  'education.json',
-  'agent-replay.json',
+  'journey.json',
+  'certifications.json',
+  'sections.json',
 ] as const;
 
 export type ContentFile = (typeof CONTENT_FILES)[number];
-
-export const BUBBLE_CAP = 18;
 
 export interface ValidationResult {
   readonly content: SiteContent | null;
@@ -50,24 +48,18 @@ function parseFiles(raw: Record<ContentFile, unknown>): { parsed: Partial<Parsed
   return { parsed: parsed as Partial<ParsedFiles>, errors };
 }
 
-function checkSkills(skills: ParsedFiles['skills.json']): { errors: string[]; warnings: string[] } {
+/** Group ids are unique and every skill names a defined group. */
+function checkSkills(skills: ParsedFiles['skills.json']): string[] {
   const errors: string[] = [];
-  const areaIds = new Set<string>();
-  skills.areas.forEach((area, i) => {
-    if (areaIds.has(area.id)) errors.push(`skills.json → areas[${i}].id: "${area.id}" is used twice`);
-    areaIds.add(area.id);
+  const groupIds = new Set<string>();
+  skills.groups.forEach((group, i) => {
+    if (groupIds.has(group.id)) errors.push(`skills.json → groups[${i}].id: "${group.id}" is used twice`);
+    groupIds.add(group.id);
   });
   skills.skills.forEach((skill, i) => {
-    if (!areaIds.has(skill.area)) {
-      errors.push(`skills.json → skills[${i}].area: "${skill.area}" is not a defined area`);
-    }
+    if (!groupIds.has(skill.group)) errors.push(`skills.json → skills[${i}].group: "${skill.group}" is not a defined group`);
   });
-  const bubbles = skills.skills.filter((s) => s.bubble).length;
-  const warnings =
-    bubbles > BUBBLE_CAP
-      ? [`skills.json → skills: ${bubbles} skills marked bubble, hero shows the top ${BUBBLE_CAP} by level`]
-      : [];
-  return { errors, warnings };
+  return errors;
 }
 
 function collectStrings(value: unknown, path: ReadonlyArray<string | number>): Array<[string, string]> {
@@ -91,19 +83,19 @@ function checkPhones(raw: Record<ContentFile, unknown>): string[] {
 /** Validates all content files, then cross-file rules. Never throws. */
 export function validateContent(raw: Record<ContentFile, unknown>): ValidationResult {
   const { parsed, errors } = parseFiles(raw);
-  const skillChecks = parsed['skills.json'] ? checkSkills(parsed['skills.json']) : { errors: [], warnings: [] };
-  const allErrors = [...errors, ...skillChecks.errors, ...checkPhones(raw)];
-  if (allErrors.length > 0) return { content: null, errors: allErrors, warnings: skillChecks.warnings };
+  const skillErrors = parsed['skills.json'] ? checkSkills(parsed['skills.json']) : [];
+  const allErrors = [...errors, ...skillErrors, ...checkPhones(raw)];
+  if (allErrors.length > 0) return { content: null, errors: allErrors, warnings: [] };
 
   const p = parsed as ParsedFiles;
   const content: SiteContent = {
     profile: p['profile.json'],
-    areas: p['skills.json'].areas,
+    groups: p['skills.json'].groups,
     skills: p['skills.json'].skills,
     projects: p['projects.json'].projects,
-    experience: p['experience.json'].experience,
-    education: p['education.json'],
-    agentReplay: p['agent-replay.json'],
+    journey: p['journey.json'].entries,
+    certifications: p['certifications.json'].certifications,
+    sections: p['sections.json'],
   };
-  return { content, errors: [], warnings: skillChecks.warnings };
+  return { content, errors: [], warnings: [] };
 }

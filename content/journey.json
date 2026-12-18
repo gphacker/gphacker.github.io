@@ -1,0 +1,41 @@
+{
+  "entries": [
+    {
+      "badge": "AI",
+      "period": "Dec 2026",
+      "title": "Gen AI projects",
+      "org": "local-doc-rag · ParikshaHub",
+      "detail": "Built a fully local RAG assistant and an event-driven exam platform, both public on GitHub."
+    },
+    {
+      "badge": "QT",
+      "period": "Jul 2024 – Dec 2026",
+      "title": "Junior Software Engineer",
+      "org": "Quick Thoughts Solutions · Hyderabad",
+      "detail": "Java / Spring Boot microservices for US tolling and a FASTag payments platform: a 10K TPS Kafka pipeline, an exactly-once refund saga, gRPC services."
+    },
+    {
+      "badge": "RE",
+      "period": "2020 – 2024",
+      "title": "B.Tech, CSE (Data Science)",
+      "org": "Raghu Engineering College · CGPA 8.82",
+      "detail": "President of the CSI Student Chapter: organised college and regional technical events."
+    },
+    {
+      "badge": "JB",
+      "period": "2018 – 2020",
+      "title": "Intermediate, MPC",
+      "org": "JayaBharathi Junior College",
+      "place": "Gurazala, Guntur, Andhra Pradesh",
+      "detail": "Maths, Physics and Chemistry · 9.88 CGPA"
+    },
+    {
+      "badge": "AK",
+      "period": "2018",
+      "title": "SSC (Class 10)",
+      "org": "Akshara English Medium School",
+      "place": "Gurazala, Guntur, Andhra Pradesh",
+      "detail": "9.80 CGPA · School Pupil Leader (SPL)"
+    }
+  ]
+}

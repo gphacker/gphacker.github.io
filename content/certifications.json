@@ -1,0 +1,52 @@
+{
+  "certifications": [
+    {
+      "name": "AWS Academy Graduate",
+      "issuer": "Amazon Web Services",
+      "badge": {
+        "label": "aws",
+        "color": "#b45309"
+      }
+    },
+    {
+      "name": "DSA using Python, Silver Medal",
+      "issuer": "NPTEL",
+      "badge": {
+        "label": "NP",
+        "color": "#4f46e5"
+      }
+    },
+    {
+      "name": "Java Full Stack",
+      "issuer": "Wipro TalentNext",
+      "badge": {
+        "label": "W",
+        "color": "#0e7490"
+      }
+    },
+    {
+      "name": "4-star Problem Solving & Python",
+      "issuer": "HackerRank",
+      "badge": {
+        "label": "HR",
+        "color": "#15803d"
+      }
+    },
+    {
+      "name": "Database Management Systems",
+      "issuer": "NPTEL",
+      "badge": {
+        "label": "NP",
+        "color": "#4f46e5"
+      }
+    },
+    {
+      "name": "Data Science for Engineers",
+      "issuer": "NPTEL",
+      "badge": {
+        "label": "NP",
+        "color": "#4f46e5"
+      }
+    }
+  ]
+}

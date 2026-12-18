@@ -1,8 +1,8 @@
-import agentReplay from '../../content/agent-replay.json';
-import education from '../../content/education.json';
-import experience from '../../content/experience.json';
+import certifications from '../../content/certifications.json';
+import journey from '../../content/journey.json';
 import profile from '../../content/profile.json';
 import projects from '../../content/projects.json';
+import sections from '../../content/sections.json';
 import skills from '../../content/skills.json';
 import type { SiteContent } from './schema';
 import { validateContent } from './validate';
@@ -19,9 +19,9 @@ export function getContent(): SiteContent {
     'profile.json': profile,
     'skills.json': skills,
     'projects.json': projects,
-    'experience.json': experience,
-    'education.json': education,
-    'agent-replay.json': agentReplay,
+    'journey.json': journey,
+    'certifications.json': certifications,
+    'sections.json': sections,
   });
   if (!content) throw new Error(`Content is invalid:\n${errors.join('\n')}`);
   cached = content;
