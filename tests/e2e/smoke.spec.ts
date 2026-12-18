@@ -9,7 +9,7 @@ test('page loads with every section and no console errors', async ({ page }) => 
 
   await page.goto('/');
   await expect(page.locator('h1')).toContainText('Gollapalli');
-  for (const id of ['top']) {
+  for (const id of ['top', 'about', 'skills', 'projects', 'journey', 'certifications', 'contact']) {
     await expect(page.locator(`#${id}`)).toBeAttached();
   }
   expect(errors).toEqual([]);

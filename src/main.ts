@@ -9,8 +9,11 @@ import './styles/sections.css';
 import { getContent } from './content/load';
 import { mountSpace } from './hero/space';
 import { renderAbout } from './sections/about';
+import { renderCertifications } from './sections/certifications';
+import { renderContact, renderFooter } from './sections/contact';
 import { attachFilters } from './sections/filter';
 import { renderHero } from './sections/hero';
+import { renderJourney } from './sections/journey';
 import { renderProjects } from './sections/projects';
 import { attachSkillColumns, renderSkills } from './sections/skills';
 import { attachTooltips } from './sections/tooltip';
@@ -27,7 +30,8 @@ function mount(): void {
   document.body.prepend(nav);
   const skills = renderSkills(content);
   const projects = renderProjects(content);
-  app.append(hero, renderAbout(content), skills, projects);
+  app.append(hero, renderAbout(content), skills, projects, renderJourney(content), renderCertifications(content), renderContact(content));
+  app.after(renderFooter(content));
   attachSkillColumns(skills);
   attachTooltips(skills);
   try {
