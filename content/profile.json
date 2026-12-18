@@ -13,9 +13,9 @@
   },
   "resumes": [
     {
-      "label": "Agentic AI & Backend",
-      "file": "resumes/agentic-backend.pdf",
-      "blurb": "Claude Code agents, Python (FastAPI), Java/Spring Boot, Kafka, AWS",
+      "label": "Backend & Gen AI Engineer",
+      "file": "resumes/backend-genai.pdf",
+      "blurb": "Java/Spring Boot, Kafka, Python (FastAPI), RAG & LLMs, MCP, AWS",
       "showsPhone": true
     }
   ],
