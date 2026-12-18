@@ -60,3 +60,66 @@ test('a hovered proof near the right edge stays on screen', async ({ page }) => 
   const box = (await tile.locator('.proof').boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(375);
 });
+
+for (const width of [320, 1440]) {
+  test(`the name fits its line at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const fits = await page.locator('h1').evaluate((h) => h.scrollWidth <= h.clientWidth);
+    expect(fits).toBe(true);
+  });
+}
+
+const buttonTops = async (page: import('@playwright/test').Page): Promise<number[]> =>
+  page.locator('.hero .cta a').evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top)));
+
+test('hero buttons sit on one row at 1440px', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const tops = await buttonTops(page);
+  expect(tops).toHaveLength(4);
+  expect(new Set(tops).size).toBe(1);
+});
+
+test('hero buttons form two rows of two at 375px', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const [a, b, c, d] = await buttonTops(page);
+  expect(a).toBe(b);
+  expect(c).toBe(d);
+  expect(c).toBeGreaterThan(a!);
+});
+
+test.describe('with reduced motion', () => {
+  test('reduced motion keeps the typing line static', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const { builds } = (await import('../../content/profile.json', { with: { type: 'json' } })).default as { builds: string[] };
+    await page.waitForTimeout(3000);
+    await expect(page.locator('#typed')).toHaveText(builds[0]!);
+  });
+});
+
+test.describe('on a touch screen', () => {
+  test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true });
+  test('the hero hint is hidden on touch', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.hint')).toBeHidden();
+  });
+});
+
+test('the résumé link serves a PDF', async ({ page }) => {
+  const res = await page.request.get('/resumes/backend-genai.pdf');
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-type']).toContain('application/pdf');
+});
+
+for (const [width, perRow] of [[1440, 3], [768, 2], [375, 1]] as const) {
+  test(`certification cards show ${perRow} per row at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const tops = await page.locator('.cert').evaluateAll((cs) => cs.map((c) => Math.round(c.getBoundingClientRect().top)));
+    expect(tops).toHaveLength(6);
+    expect(tops.filter((t) => t === tops[0]).length).toBe(perRow);
+  });
+}

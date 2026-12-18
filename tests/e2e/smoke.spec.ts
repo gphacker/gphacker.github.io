@@ -15,7 +15,7 @@ test('page loads with every section and no console errors', async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
-for (const width of [375, 768, 1440]) {
+for (const width of [320, 375, 768, 1024, 1440, 1920]) {
   test(`no horizontal overflow at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
