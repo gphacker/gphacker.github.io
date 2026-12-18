@@ -41,7 +41,17 @@ test('self-hosted fonts are applied', async ({ page }) => {
   const loaded = await page.evaluate(() =>
     [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')),
   );
-  expect(loaded).toContain('Space Grotesk');
+  expect(loaded).toContain('Plus Jakarta Sans');
+});
+
+test('index.html carries the new title and a noscript fallback', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle('Naveen Gollapalli — Backend & Gen AI Engineer');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f6f7fb');
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Backend & Gen AI Engineer/);
+  const noscript = await page.locator('noscript').innerHTML();
+  expect(noscript).toContain('https://github.com/gphacker');
+  expect(noscript).toContain('/resumes/backend-genai.pdf');
 });
 
 test('keyboard: Tab reaches the nav links, then the hero call to action', async ({ page }) => {
@@ -51,8 +61,8 @@ test('keyboard: Tab reaches the nav links, then the hero call to action', async 
     await page.keyboard.press('Tab');
     focused.push((await page.evaluate(() => document.activeElement?.textContent?.trim() ?? '')) || '');
   }
-  const work = focused.indexOf('Work');
-  const cta = focused.indexOf('See my work ↓');
-  expect(work).toBeGreaterThanOrEqual(0);
-  expect(cta).toBeGreaterThan(work);
+  const skills = focused.indexOf('Skills');
+  const cta = focused.indexOf('View my work ↓');
+  expect(skills).toBeGreaterThanOrEqual(0);
+  expect(cta).toBeGreaterThan(skills);
 });

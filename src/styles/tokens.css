@@ -1,16 +1,17 @@
+/* Design tokens for the light redesign (spec §6.1). */
 :root {
-  --font-display: "Space Grotesk", system-ui, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --bg: #05060b;
-  --ink: #e9edf5;
-  --muted: #9ea8bf;
-  --c-be: #5fd4ff;
-  --c-data: #4fe3a8;
-  --c-infra: #ffc861;
-  --c-fe: #ff8fc0;
-  --c-ai: #c79bff;
-  --c-warn: #ff7a9a;
-  --space-section: clamp(5rem, 3rem + 6vw, 9rem);
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --paper: #f6f7fb;
+  --card: #ffffff;
+  --ink: #0e1630;
+  --muted: #5b6479;
+  --line: #e3e6ef;
+  --indigo: #4f46e5;
+  --teal: #0891b2;
+  --band: #0f1b3d;
+  --band-2: #16245a;
+  --max: 1120px;
+  --r: 18px;
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --shadow: 0 10px 30px rgba(14, 22, 48, 0.08);
 }

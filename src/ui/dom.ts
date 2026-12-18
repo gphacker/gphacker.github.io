@@ -29,13 +29,3 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 export function externalLink(href: string, text: string, className?: string): HTMLAnchorElement {
   return el('a', { class: className, text, attrs: { href, target: '_blank', rel: 'noopener noreferrer' } });
 }
-
-/** Section kicker: "<b>01</b> Featured project". */
-export function kicker(num: string | null, label: string): HTMLDivElement {
-  return el('div', { class: 'kicker' }, [num ? el('b', { text: num }) : null, document.createTextNode(label)]);
-}
-
-/** Heading with one emphasised (serif italic) phrase: before <em>em</em> after. */
-export function emHeading<K extends 'h1' | 'h2'>(tag: K, className: string, before: string, em: string, after = ''): HTMLElementTagNameMap[K] {
-  return el(tag, { class: className }, [document.createTextNode(before), el('em', { text: em }), after ? document.createTextNode(after) : null]);
-}
