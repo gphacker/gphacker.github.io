@@ -100,6 +100,12 @@
   .ico .c img { width: 28px; height: 28px; }
   .proof { width: 180px; }
 }
+/* The narrowest phones: tighter rows and smaller labels so one-word names stay whole. */
+@media (max-width: 360px) {
+  .srow { padding: 16px 10px; }
+  .icons { gap: 14px 2px; }
+  .ico { font-size: 10px; }
+}
 @media (prefers-reduced-motion: reduce) { .ico .c, .proof { transition: none; } }
 
 /* ---------- projects ---------- */
@@ -115,7 +121,8 @@
 .tile-in { display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: 100%; }
 /* A tile wide enough lays its picture beside its text. */
 @container (min-width: 620px) { .tile-in { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: 1fr; } }
-@media (max-width: 1023px) { .tiles { grid-template-columns: 1fr; } }
+@media (max-width: 1023px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .tiles { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } }
 .art { min-height: 200px; position: relative; overflow: hidden; display: grid; place-items: center; padding: 24px; }
 .tile-body { padding: 26px 28px 28px; }

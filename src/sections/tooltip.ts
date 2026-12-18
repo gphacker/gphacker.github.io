@@ -37,8 +37,10 @@ export function attachTooltips(root: HTMLElement): () => void {
   // A mouse or touch press focuses the tile before its click; only keyboard focus opens on focus,
   // so the click that follows can toggle cleanly.
   let pressing = false;
-  const onPointerDown = (): void => {
+  // A press outside closes at once: iOS sends no click for taps on plain text or backgrounds.
+  const onPointerDown = (e: Event): void => {
     pressing = true;
+    if (!root.contains(e.target as Node | null)) close();
   };
   // A press that never becomes a click (a drag, a scroll) must not block keyboard focus later.
   const onPointerUp = (): void => {

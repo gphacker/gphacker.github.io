@@ -22,7 +22,7 @@ function tile(skill: Skill): HTMLButtonElement {
   return el('button', { class: 'ico', attrs: { type: 'button', 'aria-describedby': proofId } }, [
     el('span', { class: 'c' }, [el('img', { attrs: { src: `/logos/${skill.logo}.svg`, alt: '', width: '40', height: '40', loading: 'lazy', decoding: 'async' } })]),
     el('span', { class: 'name', text: skill.name }),
-    el('span', { class: 'proof', text: skill.proof, attrs: { id: proofId, role: 'tooltip' } }),
+    el('span', { class: 'proof', text: skill.proof, attrs: { id: proofId, role: 'tooltip', 'aria-hidden': 'true' } }),
   ]);
 }
 

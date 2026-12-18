@@ -57,3 +57,17 @@ describe('proofShift', () => {
     expect(proofShift(187, 180, 375)).toBe(0);
   });
 });
+
+describe('closing on touch', () => {
+  it('a press outside closes the open bubble even when no click follows', () => {
+    document.body.replaceChildren();
+    const root = renderSkills(getContent());
+    const outside = document.createElement('p');
+    document.body.append(root, outside);
+    attachTooltips(root);
+    root.querySelector<HTMLButtonElement>('.ico')!.click();
+    expect(root.querySelectorAll('.ico.open')).toHaveLength(1);
+    outside.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(root.querySelectorAll('.ico.open')).toHaveLength(0);
+  });
+});

@@ -123,3 +123,36 @@ for (const [width, perRow] of [[1440, 3], [768, 2], [375, 1]] as const) {
     expect(tops.filter((t) => t === tops[0]).length).toBe(perRow);
   });
 }
+
+test('one-word skill labels stay on one line at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  const broken = await page.locator('.ico .name').evaluateAll((names) =>
+    names
+      .filter((n) => !(n.textContent ?? '').includes(' '))
+      .filter((n) => {
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        return range.getClientRects().length > 1;
+      })
+      .map((n) => n.textContent),
+  );
+  expect(broken).toEqual([]);
+});
+
+test('a focused skill tile keeps its short name; the proof is only its description', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.ico').first().focus();
+  await expect(page.locator('.ico.open')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'RAG', exact: true })).toBeVisible();
+});
+
+test('project tiles sit two per row on a tablet', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'All', exact: true }).click();
+  const tops = await page.locator('article.tile').evaluateAll((ts) => ts.map((t) => Math.round(t.getBoundingClientRect().top)));
+  expect(tops[1]).toBe(tops[2]);
+  expect(tops[3]).toBeGreaterThan(tops[1]!);
+  expect(tops[0]).toBeLessThan(tops[1]!);
+});
