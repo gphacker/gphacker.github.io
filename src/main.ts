@@ -7,6 +7,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/sections.css';
 import { getContent } from './content/load';
+import { mountSpace } from './hero/space';
 import { renderHero } from './sections/hero';
 import { attachNavState, renderNav } from './sections/nav';
 import { startTyping } from './sections/typing';
@@ -21,8 +22,11 @@ function mount(): void {
   document.body.prepend(nav);
   app.append(hero);
   attachNavState(nav, hero);
+  const reduced = prefersReducedMotion();
+  const canvas = hero.querySelector<HTMLCanvasElement>('#space');
+  if (canvas) mountSpace(canvas, nav, reduced);
   const typed = hero.querySelector<HTMLElement>('#typed');
-  if (typed) startTyping(typed, content.profile.builds, prefersReducedMotion());
+  if (typed) startTyping(typed, content.profile.builds, reduced);
 }
 
 mount();
